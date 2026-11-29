@@ -455,3 +455,10 @@ a.pill{text-decoration:none;color:var(--ink);padding:5px 12px;border-radius:99px
 .book .tabs{top:0}
 .book--cover::after{display:none}
 .book--cover .book-inner::after{content:"";position:absolute;inset:0 auto 0 0;width:8px;border-radius:2px 0 0 2px;pointer-events:none;background:linear-gradient(90deg,#0000003d,#ffffff38 45%,#0000)}
+/* a sorok alatti deszkák külön rétegen, csak az első sortól lefelé ismétlődnek */
+.shelf{background:none}
+.shelf::before{content:"";position:absolute;left:0;right:0;top:var(--shelf-top);bottom:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,#0000 0 var(--line),
+      #5e3a3c1a var(--line),var(--board-t) calc(var(--line) + 3px),var(--board) calc(var(--line) + 12px),var(--board-b) calc(var(--line) + 22px),
+      #5e3a3c40 calc(var(--line) + 22px),#5e3a3c00 calc(var(--line) + 32px),#0000 0)
+    0 0/100% calc(var(--line) + var(--rowgap)) repeat-y}
