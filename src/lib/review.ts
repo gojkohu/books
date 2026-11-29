@@ -3,6 +3,7 @@ export type Character = { name: string; note: string }
 export type Review = {
   genre?: string
   pages?: number | null
+  published?: string // saját megjelenési év/kiadás, felülírja a katalógus évszámát
   feelings?: string[]
   feelings_other?: string
   quote?: string

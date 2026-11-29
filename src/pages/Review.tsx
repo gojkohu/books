@@ -103,7 +103,8 @@ export default function Review({ userId }: { userId: string }) {
             <label>Műfaj<input value={r.genre ?? ''} onChange={e => setReview('genre', e.target.value)} placeholder="pl. krimi, fantasy" /></label>
             <label>Oldalszám<input inputMode="numeric" value={row.page_count ?? ''} placeholder="—"
               onChange={e => update({ page_count: Math.min(20000, parseInt(e.target.value, 10) || 0) || null })} /></label>
-            <label>Megjelenés<input value={row.book.first_publish_year ?? ''} disabled placeholder="—" /></label>
+            <label>Megjelenés<input value={r.published ?? String(row.book.first_publish_year ?? '')} placeholder="pl. 2021"
+              maxLength={40} onChange={e => setReview('published', e.target.value)} /></label>
             <label>Polc<select value={row.status} onChange={e => update(statusPatch(row, e.target.value as Status), true)}>
               {SHELVES.map(s => <option key={s.status} value={s.status}>{s.title}</option>)}
             </select></label>
