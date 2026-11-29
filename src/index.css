@@ -252,3 +252,7 @@ button.big{padding:10px;font:600 1em var(--serif)}
 .shelf{scrollbar-color:#0000 #0000} .shelf:hover{scrollbar-color:#5e3a3c40 #0000}
 .book img{max-width:118px}
 .tabs i{width:8px;opacity:.9}
+
+/* a polc saját rétegben marad, a felugró ablak mindig felül */
+.bookcase{isolation:isolate}
+.modal{z-index:100}
