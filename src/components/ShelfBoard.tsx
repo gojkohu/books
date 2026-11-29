@@ -13,7 +13,7 @@ const DECOR = ['🪴', '🕯️', '🧸']
 // BookTok-hashtag polconként
 const TAG: Record<Status, string> = { read: '#kiolvasva', reading: '#currentlyreading', want: '#TBR' }
 // jelölőfülek (annotation tabs) pasztell színei
-const TABS = ['#f4b6c2', '#b9d3b0', '#f6dc8f', '#b8cfe8', '#d9c2ec']
+const TABS = ['#cfadab', '#b78989', '#e0cdc9', '#805b5a', '#67232c']
 
 function hash(s: string) {
   let h = 0
@@ -21,14 +21,13 @@ function hash(s: string) {
   return h
 }
 
-// Borító nélküli könyv: vászonkötésű gerinc, címtől függő mérettel és a paletta
-// (bordó – rózsás – bézs) árnyalataiból választott színnel
+// Borító nélküli könyv: vászonkötésű gerinc, címtől függő mérettel; színe a Mauve Mood palettából
+// (velvet merlot – winter plum – rosewood árnyalatok)
+const SPINES = ['#67232c', '#805b5a', '#b78989', '#8c4a52', '#9b6b6a', '#5e3a3c', '#a67c7b']
 function spineStyle(title: string): CSSProperties {
   const h = hash(title)
-  const hue = (335 + (h % 60)) % 360 // 335° bordó … 35° bézs
-  const light = 34 + ((h >> 3) % 30) // mély bordótól a halvány bézsig
   return {
-    backgroundColor: `hsl(${hue} ${light > 52 ? 24 : 42}% ${light}%)`,
+    backgroundColor: SPINES[h % SPINES.length],
     width: 34 + (h % 13),
     height: 132 + (h % 24),
   }
