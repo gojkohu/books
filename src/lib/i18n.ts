@@ -185,14 +185,23 @@ const EN: Record<string, string> = {
   'Az appban válaszd a „Kulcs megadása” lehetőséget, és írd be ezt a kulcsot (fióknév: Könyvespolc):': 'In the app choose “Enter a setup key” and type this key (account name: Könyvespolc):',
   '3. Térj vissza ide, és írd be az appban látható 6 jegyű kódot:': '3. Come back here and enter the 6-digit code shown in the app:',
   'A vágólapra másolt kód beillesztése': 'Paste the code from the clipboard',
+  'Oldalszám fotóról': 'Page number from a photo', '1. Ahol kezded': '1. Where you start', '2. Ahol abbahagytad': '2. Where you stopped',
+  '📷 Fotó': '📷 Photo', 'felismerés…': 'reading…', 'Kezdő oldal': 'Start page', 'Záró oldal': 'End page', 'A könyv oldalszáma': 'Total pages of the book',
+  'pl. 320': 'e.g. 320', 'a záró oldal kisebb a kezdőnél': 'the end page is lower than the start',
+  'Fotózd le a lap sarkát az oldalszámmal – e-bookon a képernyőt a százalékkal.': 'Photograph the corner of the page with the page number – on an e-reader, the screen with the percentage.',
+  'Nem találtam oldalszámot vagy százalékot a képen – írd be kézzel, vagy fotózd közelebbről.': "I couldn't find a page number or percentage – type it in, or take a closer photo.",
+  'Nem sikerült felismerni': "Couldn't recognise it",
   'eredeti': 'original', 'fordítás': 'translation', 'gépi fordítás': 'machine translation',
 }
 
 // Dinamikus szövegek (számokkal) mintái
 const PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
-  [/^(.+) ((d+))$/, (_, a, n) => (EN[a] ? `${EN[a]} (${n})` : `${a} (${n})`)],
-  [/^(d{4}). (S+): (d+) könyv$/, (_, y, m, n) => `${EN[m] ?? m} ${y}: ${n} books`],
-  [/^(d+). (S+).: (d+) oldal$/, (_, m, d, n) => `${m}/${d}: ${n} pages`],
+  [/^(.+) \((\d+)\)$/, (_, a, n) => (EN[a] ? `${EN[a]} (${n})` : `${a} (${n})`)],
+  [/^(\d{4})\. (\S+): (\d+) könyv$/, (_, y, m, n) => `${EN[m] ?? m} ${y}: ${n} books`],
+  [/^(\d+)\. (\d+)\.: (\d+) oldal$/, (_, m, d, n) => `${m}/${d}: ${n} pages`],
+  [/^✔ (\d+) oldalt olvastál – szép volt! ✨$/, '✔ You read $1 pages – well done! ✨'],
+  [/^📱 (\d+)% – add meg, hány oldalas a könyv, és átszámolom oldalra\.$/, '📱 $1% – enter the total pages and I’ll convert it to a page.'],
+  [/^📱 (\d+)% → (\d+)\. oldal$/, '📱 $1% → page $2'],
   [/^Jóváhagyásra váró$/, 'Waiting for approval'], [/^Jóváhagyott felhasználók$/, 'Approved users'],
   [/^mutasd mind a (\d+) könyvet ▼$/, 'show all $1 books ▼'],
   [/^ma eddig (\d+) oldal ✨$/, '$1 pages so far today ✨'],

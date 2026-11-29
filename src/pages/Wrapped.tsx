@@ -90,7 +90,7 @@ async function drawWrapped(s: Sum) {
   })
   const lines = [
     s.author && (getLang() === 'en' ? `✍️ favourite author: ${s.author}` : `✍️ kedvenc szerzőm: ${s.author}`),
-    s.feeling && (getLang() === 'en' ? `💭 top feeling: ${t(s.feeling.replace(/^S+ /, ''))}` : `💭 leggyakoribb érzés: ${s.feeling}`),
+    s.feeling && (getLang() === 'en' ? `💭 top feeling: ${t(s.feeling.replace(/^\S+ /, ''))}` : `💭 leggyakoribb érzés: ${s.feeling}`),
     s.mood && (getLang() === 'en' ? `🏷️ mood of my year: ${t(s.mood)}` : `🏷️ az évem hangulata: ${s.mood}`),
   ].filter(Boolean) as string[]
   lines.slice(0, 2).forEach((l, i) => {

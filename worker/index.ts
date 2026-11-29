@@ -225,6 +225,56 @@ async function translate(req: Request, env: Env): Promise<Response> {
   return res
 }
 
+// Oldalszám felismerése egy könyvoldal fotóján (Workers AI képfelismerő modell).
+// A kép a böngészőben kicsinyítve érkezik (base64 JPEG); csak bejelentkezett tagoknak.
+async function member(req: Request, env: Env) {
+  const auth = req.headers.get('authorization') ?? ''
+  if (!auth.startsWith('Bearer ')) return false
+  const u = await fetch(env.SUPABASE_URL + '/auth/v1/user', { headers: { authorization: auth, apikey: env.SUPABASE_KEY } })
+  return u.ok
+}
+const PAGE_PROMPT = 'This is a photo of a book page (one page or two facing pages) OR a screenshot/photo of an e-reader or reading app. ' +
+  'For a printed book: find the printed page numbers (usually small numbers in a top or bottom corner, or centred at the bottom); ' +
+  'ignore chapter numbers, years and other numbers in the text. ' +
+  'For an e-reader: find the reading progress percentage (e.g. "45%") and, if shown, the current page and the total pages (e.g. "Page 120 of 320"). ' +
+  'Answer ONLY with JSON like {"pages":[123,124],"percent":null,"total":null} or {"pages":[120],"percent":45,"total":320}. ' +
+  'Use [] and null for anything not visible.'
+
+type PageInfo = { pages: number[]; percent: number | null; total: number | null }
+function parsePages(txt: string): PageInfo {
+  const m = txt.match(/\{[\s\S]*?\}/)
+  let j: { pages?: unknown[]; percent?: unknown; total?: unknown } = {}
+  try { j = m ? JSON.parse(m[0]) : {} } catch { j = { pages: txt.match(/\d{1,4}/g) ?? [] } }
+  const num = (v: unknown, max: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? n : null }
+  const pages = [...new Set((j.pages ?? []).map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 5000))].sort((a, b) => a - b).slice(0, 4)
+  return { pages, percent: num(j.percent, 100), total: num(j.total, 20000) }
+}
+
+async function pageNumber(req: Request, env: Env): Promise<Response> {
+  if (!(await member(req, env))) return json({ error: 'login required' }, 401)
+  const body = await req.json().catch(() => null) as { image?: string } | null
+  const image = body?.image ?? ''
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 1_500_000) return json({ error: 'bad image' }, 400)
+  let answer = ''
+  try {
+    const out = await env.AI.run('@cf/meta/llama-4-scout-17b-16e-instruct', {
+      messages: [{ role: 'user', content: [{ type: 'text', text: PAGE_PROMPT }, { type: 'image_url', image_url: { url: image } }] }],
+      max_tokens: 100, temperature: 0,
+    })
+    answer = out.response ?? ''
+  } catch (e) {
+    // tartalék: Llama 3.2 Vision (első használatkor a licenc elfogadása kell)
+    const bytes = [...Uint8Array.from(atob(image.split(',')[1]), c => c.charCodeAt(0))]
+    const run = () => env.AI.run('@cf/meta/llama-3.2-11b-vision-instruct', { prompt: PAGE_PROMPT, image: bytes, max_tokens: 100 })
+    try { answer = (await run()).response ?? '' } catch {
+      await env.AI.run('@cf/meta/llama-3.2-11b-vision-instruct', { prompt: 'agree' }).catch(() => null)
+      answer = (await run()).response ?? ''
+    }
+    if (!answer) throw e
+  }
+  return json(parsePages(answer), 200)
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
@@ -239,6 +289,9 @@ export default {
     }
     if (pathname === '/api/translate' && req.method === 'POST') {
       try { return await translate(req, env) } catch (e) { return json({ error: 'Fordítási hiba: ' + (e as Error).message }, 502) }
+    }
+    if (pathname === '/api/pagenum' && req.method === 'POST') {
+      try { return await pageNumber(req, env) } catch (e) { return json({ error: 'Felismerési hiba: ' + (e as Error).message }, 502) }
     }
     if (pathname.startsWith('/api/')) return json({ error: 'Nincs ilyen végpont' }, 404)
     return env.ASSETS.fetch(req)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, type UserBook } from '../lib/supabase'
 import { percent, saveProgress, today } from '../lib/progress'
+import PhotoPages from './PhotoPages'
 
 // „Ma olvastam” – a folyamatban lévő könyvek egy érintéses haladás-gombokkal a polc fölött
 export default function QuickRead({ items, userId, onChanged, onShare }: {
@@ -14,6 +15,7 @@ export default function QuickRead({ items, userId, onChanged, onShare }: {
   const [todayPages, setTodayPages] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [edit, setEdit] = useState<Record<string, string>>({})
+  const [photo, setPhoto] = useState<string | null>(null)
 
   useEffect(() => {
     supabase.from('reading_log').select('pages_read').eq('user_id', userId).eq('logged_on', today())
@@ -72,9 +74,15 @@ export default function QuickRead({ items, userId, onChanged, onShare }: {
                     {[10, 25, 50].map(n => (
                       <button key={n} type="button" disabled={busy === b.id} onClick={() => go(b, (b.current_page ?? 0) + n)}>+{n}</button>
                     ))}
+                    <button type="button" title="Oldalszám fotóról" aria-label="Oldalszám fotóról" aria-expanded={photo === b.id}
+                      className={photo === b.id ? 'on' : ''} onClick={() => setPhoto(photo === b.id ? null : b.id)}>📷</button>
                     <button type="button" title="Megosztható kártya" aria-label="Megosztható kártya" onClick={() => onShare(b)}>📸</button>
                   </span>
                 </div>
+                {photo === b.id && (
+                  <PhotoPages b={b} onClose={() => setPhoto(null)}
+                    onSaved={p => { setTodayPages(t => t + Math.max(0, p.current_page - (b.current_page ?? 0))); onChanged(b.id, p) }} />
+                )}
               </div>
             </li>
           )
