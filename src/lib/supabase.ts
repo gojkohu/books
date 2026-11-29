@@ -7,6 +7,7 @@ export const supabase = createClient(
 
 export type Book = {
   id: string
+  source: string // 'openlibrary' | 'wikidata' | 'google'
   source_id: string
   title: string
   authors: string[]
@@ -25,4 +26,9 @@ export type UserBook = {
 export const LANGS: Record<string, string> = {
   hun: 'Magyar', eng: 'Angol', ger: 'Német', fre: 'Francia', spa: 'Spanyol',
   ita: 'Olasz', rus: 'Orosz', slo: 'Szlovák', rum: 'Román', pol: 'Lengyel',
+}
+// ISO 639-2 → ISO 639-1 (a Wikidata és a Google Books kétbetűs kódokat használ)
+export const ISO1: Record<string, string> = {
+  hun: 'hu', eng: 'en', ger: 'de', fre: 'fr', spa: 'es',
+  ita: 'it', rus: 'ru', slo: 'sk', rum: 'ro', pol: 'pl',
 }

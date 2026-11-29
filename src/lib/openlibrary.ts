@@ -1,5 +1,6 @@
 import type { Book } from './supabase'
 
+// Keresési találat bármelyik forrásból (még nincs adatbázis-azonosítója)
 export type OLResult = Omit<Book, 'id'>
 
 export async function searchBooks(q: string, languages: string[], signal?: AbortSignal): Promise<OLResult[]> {
@@ -16,6 +17,7 @@ export async function searchBooks(q: string, languages: string[], signal?: Abort
   if (!res.ok) throw new Error('Keresési hiba')
   const data = await res.json()
   return data.docs.map((d: any) => ({
+    source: 'openlibrary',
     source_id: d.key as string,
     title: d.title as string,
     authors: d.author_name ?? [],
@@ -23,4 +25,16 @@ export async function searchBooks(q: string, languages: string[], signal?: Abort
     languages: d.language ?? [],
     first_publish_year: d.first_publish_year ?? null,
   }))
+}
+
+// Egy Open Library mű (pl. OL46125W) első borítója
+export async function olWorkCover(olid: string, signal?: AbortSignal): Promise<string | null> {
+  try {
+    const res = await fetch(`https://openlibrary.org/works/${olid}.json`, { signal })
+    if (!res.ok) return null
+    const id = ((await res.json()).covers ?? []).find((c: number) => c > 0)
+    return id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : null
+  } catch {
+    return null
+  }
 }

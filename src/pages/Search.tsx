@@ -1,7 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase, type Status } from '../lib/supabase'
 import { searchBooks, type OLResult } from '../lib/openlibrary'
-import { googleCover } from '../lib/covers'
+import { searchWikidata } from '../lib/wikidata'
+import { googleCover, searchGoogle } from '../lib/covers'
+
+type Source = (q: string, langs: string[], signal?: AbortSignal) => Promise<OLResult[]>
+// Sorrend = megjelenítési elsőbbség: a Wikidata adja a pontos magyar címeket,
+// az Open Library a nagy katalógust, a Google Books (ha van kulcs) a magyar kiadásokat.
+const SOURCES: Source[] = [searchWikidata, searchBooks, searchGoogle]
+
+const keyOf = (b: OLResult) => `${b.source}:${b.source_id}`
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '')
+const sameBook = (b: OLResult) => `${norm(b.title)}|${norm(b.authors[0]?.split(' ').pop() ?? '')}`
+
+// Forrásonkénti listák összefésülése; azonos mű (azonosító vagy cím+szerző) csak egyszer
+function merge(lists: OLResult[][]): OLResult[] {
+  const seen = new Set<string>()
+  const out: OLResult[] = []
+  for (const b of lists.flat()) {
+    const k1 = keyOf(b), k2 = sameBook(b)
+    if (seen.has(k1) || seen.has(k2)) continue
+    seen.add(k1); seen.add(k2)
+    out.push(b)
+  }
+  return out
+}
 
 export default function Search({ userId }: { userId: string }) {
   const [q, setQ] = useState('')
@@ -22,21 +45,21 @@ export default function Search({ userId }: { userId: string }) {
     const ctrl = new AbortController()
     pending.current = ctrl
     setBusy(true)
-    let found: OLResult[]
-    try {
-      found = await searchBooks(query, langs, ctrl.signal)
-    } catch {
-      return // megszakítva vagy hálózati hiba
-    } finally {
-      if (pending.current === ctrl) setBusy(false)
-    }
+    const lists: OLResult[][] = SOURCES.map(() => [])
+    // minden forrás eredménye azonnal megjelenik, ahogy megérkezik
+    await Promise.allSettled(SOURCES.map((src, i) =>
+      src(query, langs, ctrl.signal).then(r => {
+        if (ctrl.signal.aborted) return
+        lists[i] = r
+        setResults(merge(lists))
+      })))
+    if (pending.current === ctrl) setBusy(false)
     if (ctrl.signal.aborted) return
-    setResults(found)
     // borító nélküli találatokhoz tartalék borító a Google Books-ból (a háttérben)
-    for (const b of found.filter(r => !r.cover_url)) {
+    for (const b of merge(lists).filter(r => !r.cover_url)) {
       googleCover(b.title, b.authors[0]).then(url => {
         if (url && !ctrl.signal.aborted)
-          setResults(rs => rs.map(r => r.source_id === b.source_id ? { ...r, cover_url: url } : r))
+          setResults(rs => rs.map(r => keyOf(r) === keyOf(b) ? { ...r, cover_url: url } : r))
       })
     }
   }, [langs])
@@ -57,11 +80,15 @@ export default function Search({ userId }: { userId: string }) {
   // A könyv sorát csak egyszer hozzuk létre; ha már létezik (más felvette), azt használjuk.
   async function bookId(b: OLResult): Promise<string> {
     const find = () => supabase.from('books').select('id')
-      .eq('source', 'openlibrary').eq('source_id', b.source_id).maybeSingle()
+      .eq('source', b.source).eq('source_id', b.source_id).maybeSingle()
     const { data: existing } = await find()
     if (existing) return existing.id
-    const cover_url = b.cover_url ?? await googleCover(b.title, b.authors[0])
-    const { data, error } = await supabase.from('books').insert({ ...b, cover_url }).select('id').single()
+    const row = {
+      source: b.source, source_id: b.source_id, title: b.title, authors: b.authors,
+      cover_url: b.cover_url ?? await googleCover(b.title, b.authors[0]),
+      languages: b.languages, first_publish_year: b.first_publish_year,
+    }
+    const { data, error } = await supabase.from('books').insert(row).select('id').single()
     if (data) return data.id
     const { data: again } = await find() // párhuzamos felvétel esetén
     if (again) return again.id
@@ -74,7 +101,7 @@ export default function Search({ userId }: { userId: string }) {
       const { error } = await supabase.from('user_books').upsert(
         { user_id: userId, book_id, status }, { onConflict: 'user_id,book_id' })
       if (error) throw new Error(error.message)
-      setAdded(a => ({ ...a, [b.source_id]: true }))
+      setAdded(a => ({ ...a, [keyOf(b)]: true }))
     } catch (e) {
       alert((e as Error).message)
     }
@@ -89,12 +116,12 @@ export default function Search({ userId }: { userId: string }) {
       <p className="hint">Nyelvszűrő: {langs.join(', ') || 'nincs'} (a Beállításokban módosítható)</p>
       <ul className="results">
         {results.map(b => (
-          <li key={b.source_id}>
+          <li key={keyOf(b)}>
             {b.cover_url ? <img src={b.cover_url} alt="" /> : <div className="noimg" />}
             <div>
               <strong>{b.title}</strong>
               <div>{b.authors.join(', ')} {b.first_publish_year && `· ${b.first_publish_year}`}</div>
-              {added[b.source_id] ? <em>✔ Hozzáadva</em> : (
+              {added[keyOf(b)] ? <em>✔ Hozzáadva</em> : (
                 <div className="row">
                   <button onClick={() => add(b, 'read')}>Elolvastam</button>
                   <button onClick={() => add(b, 'reading')}>Olvasom</button>
