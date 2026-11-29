@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase, type Book, type Status } from '../lib/supabase'
 import { percent, today } from '../lib/progress'
 import { FEELINGS, type Review } from '../lib/review'
+import { starText } from '../components/Stars'
 
 type Row = {
   id: string
@@ -122,7 +123,7 @@ export default function Stats({ userId }: { userId: string }) {
       readThisYear: read.filter(r => r.finished_at?.startsWith(String(year))).length,
       want: rows.filter(r => r.status === 'want').length,
       pagesRead: read.reduce((a, r) => a + (r.page_count ?? 0), 0) + reading.reduce((a, r) => a + (r.current_page ?? 0), 0),
-      avg: rated.length ? rated.reduce((a, r) => a + r.rating!, 0) / rated.length : null,
+      avg: rated.length ? rated.reduce((a, r) => a + Number(r.rating), 0) / rated.length : null,
       avgDays: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : null,
       streak, pages30, last30, months,
       reading: reading.map(r => {
@@ -131,7 +132,7 @@ export default function Stats({ userId }: { userId: string }) {
         const left = r.page_count && r.current_page != null ? r.page_count - r.current_page : null
         return { r, pct: percent(r.current_page, r.page_count), daysLeft: perActiveDay && left != null && left > 0 ? Math.ceil(left / perActiveDay) : null }
       }),
-      stars: [5, 4, 3, 2, 1].map(n => [`${'★'.repeat(n)}`, rated.filter(r => r.rating === n).length] as [string, number]),
+      stars: [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5].map(n => [starText(n), rated.filter(r => Number(r.rating) === n).length] as [string, number]),
       authors: top(read.flatMap(r => r.book.authors.slice(0, 1))),
       genres: top(rows.flatMap(r => (r.review?.genre ?? '').split(/[,;/]/).map(g => g.trim().toLowerCase()))),
       feelings: top(rows.flatMap(r => r.review?.feelings ?? []))

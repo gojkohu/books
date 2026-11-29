@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase, type Book, type Status } from '../lib/supabase'
-import Stars from '../components/Stars'
+import Stars, { starText } from '../components/Stars'
 import RatingDetails from '../components/RatingDetails'
 import { SHELVES } from '../components/ShelfBoard'
 import Progress from '../components/Progress'
@@ -92,8 +92,8 @@ export default function Review({ userId }: { userId: string }) {
           {row.book.cover_url
             ? <img className="journal-cover" src={row.book.cover_url} alt="" />
             : <div className="journal-cover noimg">📖</div>}
-          <figcaption>{row.rating ? '★'.repeat(row.rating) : row.status === 'reading' ? 'most olvasom…' : row.status === 'want' ? 'TBR 📌' : 'kiolvastam ✓'}</figcaption>
-          {row.rating === 5 && <span className="stamp">kedvenc</span>}
+          <figcaption>{row.rating ? starText(row.rating) : row.status === 'reading' ? 'most olvasom…' : row.status === 'want' ? 'TBR 📌' : 'kiolvastam ✓'}</figcaption>
+          {Number(row.rating) === 5 && <span className="stamp">kedvenc</span>}
         </figure>
         <div className="journal-meta">
           <p className="journal-kicker">Olvasónaplóm</p>

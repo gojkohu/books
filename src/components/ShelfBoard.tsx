@@ -72,7 +72,7 @@ export default function ShelfBoard({ items, onOpen }: { items: UserBook[]; onOpe
                         ))}
                       </span>
                     )}
-                    {i.rating === 5 && <span className="sticker" aria-label="kedvenc">kedvenc 💗</span>}
+                    {Number(i.rating) === 5 && <span className="sticker" aria-label="kedvenc">kedvenc 💗</span>}
                     {pct != null && <span className="book-progress" aria-label={`${pct}%`}><i style={{ width: `${pct}%` }} /><b>{pct}%</b></span>}
                   </button>
                 )

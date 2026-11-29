@@ -308,7 +308,7 @@ button.big{padding:10px;font:600 1em var(--serif)}
 .decor-plant{right:16px;bottom:-100px}
 .decor-cat{right:18px;bottom:24px}
 .decor-candle{right:26px;bottom:24px}
-.flame{transform-origin:15px 15px;animation:flicker 2.4s ease-in-out infinite}
+.flame{transform-origin:17px 18px;animation:flicker 2.4s ease-in-out infinite}
 .flame-glow{animation:flicker 2.4s ease-in-out infinite}
 @keyframes flicker{30%{transform:scale(.94) rotate(-2deg)}60%{transform:scale(1.04) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.flame,.flame-glow{animation:none}}
@@ -326,3 +326,14 @@ button.big{padding:10px;font:600 1em var(--serif)}
 .shelf{padding-right:14px;margin-right:100px}
 @media (max-width:560px){.shelf{padding-right:8px;margin-right:78px}
   .decor-plant{transform-origin:right 27%}.decor-cat{transform-origin:right bottom}}
+
+/* csillagok fél értékkel */
+.stars{display:inline-flex;gap:1px}
+.star{position:relative;display:inline-block;font-size:1.6em;line-height:1;padding:0 2px;color:#d9c9c6}
+.criterion .star{font-size:1.25em}
+.star.on{color:#d9a13b}
+.star.half>span{background:linear-gradient(90deg,#d9a13b 50%,#d9c9c6 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.star button{position:absolute;top:0;bottom:0;width:50%;padding:0;border:0;border-radius:0;background:none;cursor:pointer}
+.star .star-l{left:0} .star .star-r{right:0}
+.star button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.decor-candle{width:40px;height:66px}
