@@ -3,7 +3,11 @@
 // összefoglaló adataiból (og:title, og:image, ISBN…) állítja elő a könyv adatait –
 // ugyanúgy, ahogy a csevegőprogramok linkelőnézetet készítenek.
 
-type Env = { ASSETS: { fetch: (req: Request) => Promise<Response> } }
+type Env = {
+  ASSETS: { fetch: (req: Request) => Promise<Response> }
+  AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string }> }
+  SUPABASE_URL: string
+}
 
 // Csak ismert könyves oldalakról olvasunk, hogy a végpont ne legyen nyílt proxy.
 const ALLOWED = [
@@ -175,6 +179,37 @@ async function img(req: Request): Promise<Response> {
   })
 }
 
+// Gépi fordítás a tagok saját szövegeihez (Workers AI, m2m100). Csak bejelentkezett tagoknak,
+// a fordítás gyorsítótárba kerül, így ugyanazt a szöveget nem fordítjuk újra.
+const LANG_NAME: Record<string, string> = { hu: 'hungarian', en: 'english' }
+async function translate(req: Request, env: Env): Promise<Response> {
+  const auth = req.headers.get('authorization') ?? ''
+  const apikey = req.headers.get('apikey') ?? ''
+  if (!auth.startsWith('Bearer ') || !apikey) return json({ error: 'login required' }, 401)
+  const body = await req.json().catch(() => null) as { text?: string; to?: string } | null
+  const text = (body?.text ?? '').trim()
+  const to = body?.to === 'hu' ? 'hu' : 'en'
+  if (!text || text.length > 2000) return json({ error: 'bad text' }, 400)
+  // forrásnyelv: magyar ékezetek vagy jellegzetes szavak alapján
+  const from = /[áéíóöőúüű]|\b(és|hogy|nem|egy|volt|ez|az|de|meg|már)\b/i.test(text) ? 'hu' : 'en'
+  if (from === to) return json({ text, from, to, same: true })
+
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${from}>${to}:${text}`)))]
+    .map(b => b.toString(16).padStart(2, '0')).join('')
+  const cacheKey = new Request(`https://books-cache.internal/translate/${hash}`)
+  const cache = (caches as unknown as { default: Cache }).default
+  const hit = await cache.match(cacheKey)
+  if (hit) return new Response(hit.body, { headers: { 'content-type': 'application/json; charset=utf-8' } })
+
+  const user = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { authorization: auth, apikey } })
+  if (!user.ok) return json({ error: 'login required' }, 401)
+
+  const out = await env.AI.run('@cf/meta/m2m100-1.2b', { text, source_lang: LANG_NAME[from], target_lang: LANG_NAME[to] })
+  const res = json({ text: out.translated_text ?? text, from, to })
+  await cache.put(cacheKey, new Response(res.clone().body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=2592000' } }))
+  return res
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
@@ -186,6 +221,9 @@ export default {
     }
     if (pathname === '/api/img' && req.method === 'GET') {
       try { return await img(req) } catch { return new Response('error', { status: 502 }) }
+    }
+    if (pathname === '/api/translate' && req.method === 'POST') {
+      try { return await translate(req, env) } catch (e) { return json({ error: 'Fordítási hiba: ' + (e as Error).message }, 502) }
     }
     if (pathname.startsWith('/api/')) return json({ error: 'Nincs ilyen végpont' }, 404)
     return env.ASSETS.fetch(req)

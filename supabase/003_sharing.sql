@@ -1,4 +1,5 @@
 -- 3. migráció: felhasználónév, nyilvános polc (jóváhagyott tagoknak), ajánlások
+-- (2026-11-29-én pótólag lefuttatva; a recommend_book újabb változata a 009_find_by_email.sql-ben)
 
 alter table public.profiles
   add constraint username_format check (username is null or username ~ '^[a-z0-9_]{3,24}$');
@@ -24,6 +25,7 @@ create policy "ajánlás: címzett olvasottnak jelölhet" on public.recommendati
   for update using (public.is_active() and to_user = auth.uid());
 -- beszúrás csak az RPC-n át (nincs insert policy); frissíteni csak a 'seen' mezőt lehet
 revoke update on public.recommendations from authenticated, anon;
+grant select, delete on public.recommendations to authenticated;
 grant update (seen) on public.recommendations to authenticated;
 
 create function public.recommend_book(p_username text, p_book_id uuid, p_message text)

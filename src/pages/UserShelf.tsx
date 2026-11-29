@@ -4,6 +4,7 @@ import { supabase, type UserBook } from '../lib/supabase'
 import Stars from '../components/Stars'
 import RatingDetails from '../components/RatingDetails'
 import ShelfBoard from '../components/ShelfBoard'
+import Translated from '../components/Translated'
 
 export default function UserShelf({ userId }: { userId: string }) {
   const { username } = useParams()
@@ -49,7 +50,7 @@ export default function UserShelf({ userId }: { userId: string }) {
             <p>{open.book.authors.join(', ')}</p>
             <Stars value={open.rating} />
             <RatingDetails value={open.ratings} />
-            {open.note && <blockquote>{open.note}</blockquote>}
+            {open.note && <Translated as="blockquote" text={open.note} />}
             <button className="primary" onClick={() => wantIt(open)}>Olvasandó polcomra</button>
             {info && <p className="msg">{info}</p>}
             <button onClick={() => setOpen(null)}>Bezár</button>

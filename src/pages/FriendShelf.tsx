@@ -6,6 +6,7 @@ import RatingDetails from '../components/RatingDetails'
 import ShelfBoard from '../components/ShelfBoard'
 import { FEELINGS, moodLabel, type Review } from '../lib/review'
 import { percent } from '../lib/progress'
+import Translated from '../components/Translated'
 
 type Row = UserBook & { review: Review; owner_name: string }
 
@@ -56,16 +57,18 @@ export default function FriendShelf({ userId }: { userId: string }) {
             )}
             {open.rating != null && <div className="overall"><span>Összbenyomás</span><Stars value={Number(open.rating)} /></div>}
             <RatingDetails value={open.ratings} />
-            {open.note && <blockquote>{open.note}</blockquote>}
+            {open.note && <Translated as="blockquote" text={open.note} />}
             {(feelings.length > 0 || (r.moods?.length ?? 0) > 0) && (
               <div className="pills">
                 {feelings.map(f => <span key={f.key} className="pill">{f.emoji} {f.label}</span>)}
                 {r.moods?.map(m => <span key={m} className="pill">{moodLabel(m)}</span>)}
               </div>
             )}
-            {r.quote && <blockquote className="friend-quote">„{r.quote}”</blockquote>}
-            {r.summary && <p>{r.summary}</p>}
-            {r.recommend && <p className="hint">Ajánlaná: {r.recommend === 'yes' ? 'igen 💛' : r.recommend === 'maybe' ? 'talán' : 'nem igazán'}{r.recommend_to ? ` – ${r.recommend_to}` : ''}</p>}
+            {r.quote && <Translated as="blockquote" className="friend-quote" text={r.quote} />}
+            {r.summary && <Translated as="p" text={r.summary} />}
+            {r.loved && <Translated as="p" className="hint" text={r.loved} />}
+            {r.recommend && <p className="hint">Ajánlaná: {r.recommend === 'yes' ? 'igen 💛' : r.recommend === 'maybe' ? 'talán' : 'nem igazán'}</p>}
+            {r.recommend_to && <Translated as="p" className="hint" text={r.recommend_to} />}
             <button className="primary" onClick={() => wantIt(open)}>Olvasandó polcomra</button>
             {info && <p className="msg">{info}</p>}
             <button onClick={() => setOpen(null)}>Bezár</button>

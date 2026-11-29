@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import Translated from '../components/Translated'
 
 type Rec = {
   id: string; seen: boolean; message: string | null; created_at: string
@@ -48,7 +49,7 @@ export default function Inbox({ userId }: { userId: string }) {
                 Ajánlja: {r.from_username ? <Link to={`/u/${r.from_username}`}>{r.from_name}</Link> : r.from_name}
                 {' · '}{new Date(r.created_at).toLocaleDateString('hu-HU')}
               </div>
-              {r.message && <blockquote>{r.message}</blockquote>}
+              {r.message && <Translated as="blockquote" text={r.message} />}
               {done[r.id] ? <em>{done[r.id]}</em> : (
                 <div className="row">
                   <button className="primary" onClick={() => want(r)}>Olvasandó polcomra</button>

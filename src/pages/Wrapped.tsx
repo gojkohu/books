@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase, type Book } from '../lib/supabase'
 import { FEELINGS, moodLabel, type Review } from '../lib/review'
 import { starText } from '../components/Stars'
+import { getLang, t } from '../lib/i18n'
 import {
   C, H, W, background, canvas, ensureFonts, footer, loadCover, polaroid, roundRect, shareOrDownload, text, toBlob, wrap,
 } from '../lib/shareImage'
@@ -61,22 +62,22 @@ async function drawWrapped(s: Sum) {
   const { c, g } = canvas()
   background(g)
   text(g, `${s.year}`, W / 2, 200, `600 150px ${SERIF}`, C.merlot)
-  text(g, 'az olvasós évem 📚', W / 2, 290, `500 84px ${HAND}`, C.plum)
+  text(g, t('az olvasós évem 📚'), W / 2, 290, `500 84px ${HAND}`, C.plum)
 
   const favCover = await loadCover(s.fav?.book.cover_url)
   if (s.fav) {
-    polaroid(g, favCover, s.fav.book.title, W / 2, 360, 330, -0.04, s.fav.rating ? starText(Number(s.fav.rating)) : 'kedvencem')
-    text(g, 'az év kedvence', W / 2, 1010, `500 54px ${HAND}`, C.plum)
+    polaroid(g, favCover, s.fav.book.title, W / 2, 360, 330, -0.04, s.fav.rating ? starText(Number(s.fav.rating)) : t('kedvencem'))
+    text(g, t('az év kedvence'), W / 2, 1010, `500 54px ${HAND}`, C.plum)
     g.font = `600 52px ${SERIF}`
     wrap(g, s.fav.book.title, W - 200, 2).forEach((l, i) => text(g, l, W / 2, 1075 + i * 60, `600 52px ${SERIF}`, C.ink))
   }
 
   // statisztika-csempék
   const tiles: [string, string][] = [
-    [String(s.count), 'kiolvasott könyv'],
-    [s.pages.toLocaleString('hu-HU'), 'elolvasott oldal'],
-    [s.avg ? s.avg.toFixed(1).replace('.', ',') + ' ★' : '–', 'átlagos értékelés'],
-    [s.streak ? `${s.streak} nap` : '–', 'leghosszabb sorozat'],
+    [String(s.count), t('kiolvasott könyv')],
+    [s.pages.toLocaleString(getLang() === 'en' ? 'en-US' : 'hu-HU'), t('elolvasott oldal')],
+    [s.avg ? s.avg.toFixed(1).replace('.', getLang() === 'en' ? '.' : ',') + ' ★' : '–', t('átlagos értékelés')],
+    [s.streak ? t(`${s.streak} nap`) : '–', t('leghosszabb sorozat')],
   ]
   const tw = (W - 200) / 2, th = 170
   tiles.forEach(([big, small], i) => {
@@ -88,9 +89,9 @@ async function drawWrapped(s: Sum) {
     text(g, small, x + tw / 2, y + 140, `500 34px ${SERIF}`, C.plum)
   })
   const lines = [
-    s.author && `✍️ kedvenc szerzőm: ${s.author}`,
-    s.feeling && `💭 leggyakoribb érzés: ${s.feeling}`,
-    s.mood && `🏷️ az évem hangulata: ${s.mood}`,
+    s.author && (getLang() === 'en' ? `✍️ favourite author: ${s.author}` : `✍️ kedvenc szerzőm: ${s.author}`),
+    s.feeling && (getLang() === 'en' ? `💭 top feeling: ${t(s.feeling.replace(/^S+ /, ''))}` : `💭 leggyakoribb érzés: ${s.feeling}`),
+    s.mood && (getLang() === 'en' ? `🏷️ mood of my year: ${t(s.mood)}` : `🏷️ az évem hangulata: ${s.mood}`),
   ].filter(Boolean) as string[]
   lines.slice(0, 2).forEach((l, i) => {
     g.font = `500 40px ${SERIF}`

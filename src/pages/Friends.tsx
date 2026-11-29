@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { memberInput, supabase } from '../lib/supabase'
 import { percent } from '../lib/progress'
+import { getLang, t } from '../lib/i18n'
 
 type Friend = {
   id: string; status: 'pending' | 'accepted'; incoming: boolean
@@ -30,7 +31,10 @@ export default function Friends() {
     await supabase.rpc('friend_respond', { p_id: f.id, p_accept: accept }); load()
   }
   async function remove(f: Friend) {
-    if (!confirm(f.status === 'accepted' ? `Törlöd ${f.name || f.username} barátságát? Többé nem látjátok egymás megosztásait.` : 'Visszavonod a jelölést?')) return
+    const who = f.name || f.username
+    if (!confirm(f.status === 'accepted'
+      ? (getLang() === 'en' ? `Remove ${who} from your friends? You won't see each other's shares anymore.` : `Törlöd ${who} barátságát? Többé nem látjátok egymás megosztásait.`)
+      : t('Visszavonod a jelölést?'))) return
     await supabase.rpc('friend_remove', { p_id: f.id }); load()
   }
 

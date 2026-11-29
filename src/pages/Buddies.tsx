@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { percent } from '../lib/progress'
+import Translated from '../components/Translated'
+import { t } from '../lib/i18n'
 
 type Buddy = {
   id: string; status: 'pending' | 'active'; i_invited: boolean
@@ -50,7 +52,7 @@ function Notes({ b }: { b: Buddy }) {
             <span className="page">{n.page}. oldal</span>
             {n.hidden
               ? <em>🔒 {n.author} jegyzete itt – még nem tartasz itt, ezért spoilermentesen rejtve</em>
-              : <><b>{n.mine ? 'Te' : n.author}</b><p>{n.body}</p></>}
+              : <><b>{n.mine ? 'Te' : n.author}</b><Translated as="p" text={n.body} /></>}
           </li>
         ))}
       </ul>
@@ -83,7 +85,7 @@ export default function Buddies() {
     if (error) setErr(error.message); else load()
   }
   async function leave(b: Buddy) {
-    if (!confirm(b.status === 'pending' ? 'Visszavonod a meghívást?' : 'Kilépsz ebből a közös olvasásból? A közös jegyzetek is törlődnek.')) return
+    if (!confirm(t(b.status === 'pending' ? 'Visszavonod a meghívást?' : 'Kilépsz ebből a közös olvasásból? A közös jegyzetek is törlődnek.'))) return
     const { error } = await supabase.rpc('buddy_leave', { p_id: b.id })
     if (error) setErr(error.message); else load()
   }

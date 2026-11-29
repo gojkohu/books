@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { percent } from '../lib/progress'
+import { t } from '../lib/i18n'
 import { starText } from './Stars'
 import {
   C, H, W, background, canvas, ensureFonts, footer, loadCover, polaroid, progressBar, shareOrDownload, slug, text, toBlob, wrap,
@@ -25,7 +26,7 @@ async function draw(b: CardBook) {
   const cover = await loadCover(b.cover_url)
   const { c, g } = canvas()
   background(g)
-  const kicker = b.status === 'reading' ? 'most olvasom…' : b.status === 'read' ? 'kiolvastam ✓' : 'a TBR-listámon 📌'
+  const kicker = t(b.status === 'reading' ? 'most olvasom…' : b.status === 'read' ? 'kiolvastam ✓' : 'a TBR-listámon 📌')
   const pct = percent(b.current_page, b.page_count)
   const showProgress = b.status === 'reading' && (pct != null || !!b.current_page)
   const cap = b.rating ? starText(Number(b.rating)) : undefined
@@ -47,7 +48,7 @@ async function draw(b: CardBook) {
   if (showProgress) {
     y += 30
     progressBar(g, 140, y, W - 280, pct ?? 0)
-    const label = pct != null ? `${b.current_page} / ${b.page_count} oldal · ${pct}%` : `${b.current_page}. oldal`
+    const label = t(pct != null ? `${b.current_page} / ${b.page_count} oldal · ${pct}%` : `${b.current_page}. oldal`)
     text(g, label, W / 2, y + 96, `500 42px ${SERIF}`, C.plum)
     y += 120
   }

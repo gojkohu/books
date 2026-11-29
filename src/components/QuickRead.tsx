@@ -20,7 +20,14 @@ export default function QuickRead({ items, userId, onChanged, onShare }: {
       .then(({ data }) => setTodayPages((data ?? []).reduce((a, r) => a + Math.max(0, r.pages_read), 0)))
   }, [userId])
 
-  if (!reading.length) return null
+  if (!items.length) return null
+  if (!reading.length) return (
+    <section className="quick-read quick-read--empty" aria-label="Ma olvastam">
+      <div className="quick-head"><h2>Ma olvastam <span>📖</span></h2></div>
+      <p className="muted">Itt tudod jelölni a haladásodat. Kattints a polcon egy könyvre, és nyomd meg a
+        „📖 Elkezdtem olvasni” gombot – utána itt egy érintéssel rögzítheted, hány oldalt olvastál.</p>
+    </section>
+  )
 
   async function go(b: UserBook, page: number) {
     const total = b.page_count ?? null

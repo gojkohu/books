@@ -1,6 +1,8 @@
 // Megosztható képek (Instagram-/TikTok-sztori méret, 1080×1920) rajzolása vászonra.
 // A borítók a saját /api/img proxyn át töltődnek, hogy a kép menthető legyen.
 
+import { t } from './i18n'
+
 export const W = 1080, H = 1920
 export const C = {
   lace: '#f3eae2', blush: '#e0cdc9', rose: '#b78989', mauve: '#cfadab', merlot: '#67232c', plum: '#805b5a', ink: '#3b2326', paper: '#fdf9f6',
@@ -111,7 +113,7 @@ export function progressBar(g: CanvasRenderingContext2D, x: number, y: number, w
 }
 
 export function footer(g: CanvasRenderingContext2D) {
-  text(g, '📚 Könyvespolc · #booktok #olvasónapló', W / 2, H - 80, `500 46px ${HAND}`, C.plum)
+  text(g, t('📚 Könyvespolc · #booktok #olvasónapló'), W / 2, H - 80, `500 46px ${HAND}`, C.plum)
 }
 
 export function toBlob(c: HTMLCanvasElement): Promise<Blob | null> {
