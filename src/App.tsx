@@ -12,18 +12,8 @@ import Settings from './pages/Settings'
 import UserShelf from './pages/UserShelf'
 import Discover from './pages/Discover'
 import { newBooksBadge } from './lib/recommend'
-import { getLang, setLang } from './lib/i18n'
+import LangSwitch from './components/LangSwitch'
 
-// HU | EN kapcsoló a fejlécben
-function LangSwitch() {
-  const l = getLang()
-  return (
-    <span className="lang-switch" data-no-translate role="group" aria-label="Nyelv / Language">
-      <button className={l === 'hu' ? 'on' : ''} aria-pressed={l === 'hu'} onClick={() => l !== 'hu' && setLang('hu')}>HU</button>
-      <button className={l === 'en' ? 'on' : ''} aria-pressed={l === 'en'} onClick={() => l !== 'en' && setLang('en')}>EN</button>
-    </span>
-  )
-}
 import Review from './pages/Review'
 import Stats from './pages/Stats'
 import Wrapped from './pages/Wrapped'

@@ -172,11 +172,19 @@ const EN: Record<string, string> = {
   'Visszavonod a jelölést?': 'Cancel the friend request?', 'nincs értékelés': 'no rating',
   'Itt tudod jelölni a haladásodat. Kattints a polcon egy könyvre, és nyomd meg a „📖 Elkezdtem olvasni” gombot – utána itt egy érintéssel rögzítheted, hány oldalt olvastál.': 'Log your reading progress here. Click a book on your shelf and press “📖 I started reading” – then you can log the pages you read here with one tap.',
   'Nézet': 'View', 'nézet: automatikus': 'view: automatic', 'nézet: borítók': 'view: covers', 'nézet: gerincek': 'view: spines',
+  'Nyelvszűrő:': 'Language filter:', 'nincs': 'none', '(a Beállításokban módosítható).': '(change it in Settings).',
+  'Nem találod? Másold be a könyv linkjét (Bookline, Libri, Moly…), vagy': "Can't find it? Paste the book's link (Bookline, Libri, Moly…), or",
+  'Beolvasás': 'Read link', 'Elolvastam': 'Read it', 'Olvasom': 'Reading', 'Nincs.': 'None.', 'Jóváhagyásra váró (': 'Waiting for approval (', 'Jóváhagyott felhasználók (': 'Approved users (',
+  'E-mail előzetes jóváhagyása ': 'Pre-approve an email',
   'eredeti': 'original', 'fordítás': 'translation', 'gépi fordítás': 'machine translation',
 }
 
 // Dinamikus szövegek (számokkal) mintái
-const PATTERNS: [RegExp, string][] = [
+const PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/^(.+) ((d+))$/, (_, a, n) => (EN[a] ? `${EN[a]} (${n})` : `${a} (${n})`)],
+  [/^(d{4}). (S+): (d+) könyv$/, (_, y, m, n) => `${EN[m] ?? m} ${y}: ${n} books`],
+  [/^(d+). (S+).: (d+) oldal$/, (_, m, d, n) => `${m}/${d}: ${n} pages`],
+  [/^Jóváhagyásra váró$/, 'Waiting for approval'], [/^Jóváhagyott felhasználók$/, 'Approved users'],
   [/^mutasd mind a (\d+) könyvet ▼$/, 'show all $1 books ▼'],
   [/^ma eddig (\d+) oldal ✨$/, '$1 pages so far today ✨'],
   [/^(\d+) \/ (\d+) oldal · (\d+)%$/, '$1 / $2 pages · $3%'],
@@ -198,7 +206,7 @@ export function tr(s: string): string {
   if (!core) return s
   let out = EN[core]
   if (out === undefined) {
-    for (const [re, rep] of PATTERNS) if (re.test(core)) { out = core.replace(re, rep); break }
+    for (const [re, rep] of PATTERNS) if (re.test(core)) { out = core.replace(re, rep as never); break }
   }
   return out === undefined ? s : m[1] + out + m[3]
 }

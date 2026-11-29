@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import LangSwitch from '../components/LangSwitch'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -19,6 +20,7 @@ export default function Login() {
 
   return (
     <form className="card login" onSubmit={submit}>
+      <div className="login-lang"><LangSwitch /></div>
       <h1>📚 Könyvespolc</h1>
       <input type="email" placeholder="E-mail" value={email} onChange={e => setEmail(e.target.value)} required />
       <input type="password" placeholder="Jelszó (min. 8 karakter)" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required />

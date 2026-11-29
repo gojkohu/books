@@ -490,3 +490,4 @@ a.pill{text-decoration:none;color:var(--ink);padding:5px 12px;border-radius:99px
 .book:not(.book--cover) .sticker{font-size:0;padding:2px 3px;right:-6px;top:-4px}
 .book:not(.book--cover) .sticker::after{content:"💗";font-size:10px}
 .book:not(.book--cover) .lock{left:50%;transform:translateX(-50%);top:auto;bottom:16px;font-size:10px}
+.login-lang{display:flex;justify-content:flex-end}
