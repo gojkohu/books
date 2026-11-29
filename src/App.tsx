@@ -1,14 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Route, Routes, Navigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import Login from './pages/Login'
+import Mfa from './pages/Mfa'
+import Pending from './pages/Pending'
+import Admin from './pages/Admin'
 import Shelf from './pages/Shelf'
 import Search from './pages/Search'
 import Settings from './pages/Settings'
 
+type Gate = 'loading' | 'enroll' | 'verify' | 'ok'
+
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [gate, setGate] = useState<Gate>('loading')
+  const [profile, setProfile] = useState<{ approved: boolean; is_admin: boolean } | null>(null)
+  const userId = session?.user.id
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -16,8 +24,28 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  const check = useCallback(async () => {
+    if (!userId) return
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    if (aal?.currentLevel === 'aal2') {
+      const { data } = await supabase.from('profiles').select('approved,is_admin').eq('id', userId).single()
+      setProfile(data ?? { approved: false, is_admin: false })
+      setGate('ok')
+    } else {
+      setGate(aal?.nextLevel === 'aal2' ? 'verify' : 'enroll')
+    }
+  }, [userId])
+
+  useEffect(() => {
+    if (userId) check()
+    else { setGate('loading'); setProfile(null) }
+  }, [userId, check])
+
   if (session === undefined) return <p className="center">Betöltés…</p>
   if (!session) return <Login />
+  if (gate === 'loading') return <p className="center">Betöltés…</p>
+  if (gate !== 'ok') return <Mfa key={gate} mode={gate} onDone={check} />
+  if (!profile?.approved) return <Pending onRefresh={check} />
 
   return (
     <>
@@ -27,14 +55,16 @@ export default function App() {
           <NavLink to="/">Polcom</NavLink>
           <NavLink to="/kereses">Keresés</NavLink>
           <NavLink to="/beallitasok">Beállítások</NavLink>
+          {profile.is_admin && <NavLink to="/admin">Admin</NavLink>}
           <button onClick={() => supabase.auth.signOut()}>Kilépés</button>
         </nav>
       </header>
       <main>
         <Routes>
-          <Route path="/" element={<Shelf userId={session.user.id} />} />
-          <Route path="/kereses" element={<Search userId={session.user.id} />} />
-          <Route path="/beallitasok" element={<Settings userId={session.user.id} />} />
+          <Route path="/" element={<Shelf userId={userId!} />} />
+          <Route path="/kereses" element={<Search userId={userId!} />} />
+          <Route path="/beallitasok" element={<Settings userId={userId!} />} />
+          <Route path="/admin" element={profile.is_admin ? <Admin /> : <Navigate to="/" />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
