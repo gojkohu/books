@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { Status, UserBook } from '../lib/supabase'
 import { percent } from '../lib/progress'
+import { Candle, SleepingCat, TrailingPlant } from './ShelfDecor'
 
 export const SHELVES: { status: Status; title: string }[] = [
   { status: 'read', title: 'Elolvasott könyvek' },
@@ -9,7 +10,7 @@ export const SHELVES: { status: Status; title: string }[] = [
 ]
 
 // apró díszek a polcok végére – a hangulat kedvéért
-const DECOR = ['🪴', '🕯️', '🧸']
+const DECOR = [TrailingPlant, Candle, SleepingCat]
 // BookTok-hashtag polconként
 const TAG: Record<Status, string> = { read: '#kiolvasva', reading: '#currentlyreading', want: '#TBR' }
 // jelölőfülek (annotation tabs) pasztell színei
@@ -28,8 +29,8 @@ function spineStyle(title: string): CSSProperties {
   const h = hash(title)
   return {
     backgroundColor: SPINES[h % SPINES.length],
-    width: 34 + (h % 13),
-    height: 132 + (h % 24),
+    width: 28 + (h % 10),
+    height: 104 + (h % 20),
   }
 }
 
@@ -76,8 +77,8 @@ export default function ShelfBoard({ items, onOpen }: { items: UserBook[]; onOpe
                   </button>
                 )
               })}
-              <span className="decor" aria-hidden="true">{DECOR[idx % DECOR.length]}</span>
             </div>
+            {(() => { const D = DECOR[idx % DECOR.length]; return <D /> })()}
             <div className="board">
               <span className="plaque">{s.title}<small>{list.length}</small></span>
               <span className="hashtag">{TAG[s.status]}</span>
