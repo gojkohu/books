@@ -20,6 +20,7 @@ export type UserBook = {
   id: string
   status: Status
   rating: number | null
+  ratings: Record<string, number> // szempontonként 1–5, lásd lib/ratings.ts
   note: string | null
   book: Book
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase, type UserBook } from '../lib/supabase'
 import Stars from '../components/Stars'
+import RatingDetails from '../components/RatingDetails'
 import ShelfBoard from '../components/ShelfBoard'
 
 export default function UserShelf({ userId }: { userId: string }) {
@@ -20,7 +21,7 @@ export default function UserShelf({ userId }: { userId: string }) {
       if (!p) return setState('missing')
       setName(p.display_name || p.username)
       const { data } = await supabase.from('user_books')
-        .select('id,status,rating,note,book:books(*)')
+        .select('id,status,rating,ratings,note,book:books(*)')
         .eq('user_id', p.id).order('updated_at', { ascending: false })
       setItems((data ?? []) as unknown as UserBook[])
       setState('ok')
@@ -47,6 +48,7 @@ export default function UserShelf({ userId }: { userId: string }) {
             <h3>{open.book.title}</h3>
             <p>{open.book.authors.join(', ')}</p>
             <Stars value={open.rating} />
+            <RatingDetails value={open.ratings} />
             {open.note && <blockquote>{open.note}</blockquote>}
             <button className="primary" onClick={() => wantIt(open)}>Olvasandó polcomra</button>
             {info && <p className="msg">{info}</p>}

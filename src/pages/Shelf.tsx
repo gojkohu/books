@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase, type Status, type UserBook } from '../lib/supabase'
 import Stars from '../components/Stars'
 import ShelfBoard, { SHELVES } from '../components/ShelfBoard'
@@ -13,7 +14,7 @@ export default function Shelf({ userId }: { userId: string }) {
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('user_books')
-      .select('id,status,rating,note,book:books(*)')
+      .select('id,status,rating,ratings,note,book:books(*)')
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
     setItems((data ?? []) as unknown as UserBook[])
@@ -22,7 +23,7 @@ export default function Shelf({ userId }: { userId: string }) {
 
   function openBook(b: UserBook) { setOpen(b); setInfo(''); setTo(''); setMsg('') }
 
-  async function save(ub: UserBook, patch: Partial<Pick<UserBook, 'rating' | 'note' | 'status'>>) {
+  async function save(ub: UserBook, patch: Partial<Pick<UserBook, 'rating' | 'ratings' | 'note' | 'status'>>) {
     await supabase.from('user_books').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', ub.id)
     setOpen({ ...ub, ...patch })
     load()
@@ -57,7 +58,9 @@ export default function Shelf({ userId }: { userId: string }) {
             <select value={open.status} onChange={e => save(open, { status: e.target.value as Status })}>
               {SHELVES.map(s => <option key={s.status} value={s.status}>{s.title}</option>)}
             </select>
-            <Stars value={open.rating} onChange={n => save(open, { rating: n })} />
+            <div className="overall"><span>Összbenyomás</span>
+              <Stars value={open.rating} onChange={n => save(open, { rating: n === open.rating ? null : n })} /></div>
+            <Link className="journal-link" to={`/konyv/${open.id}`}>📝 Olvasónapló – részletes értékelés, érzések, idézetek…</Link>
             <textarea placeholder="Saját rövid leírás, gondolatok…" defaultValue={open.note ?? ''}
               onBlur={e => e.target.value !== (open.note ?? '') && save(open, { note: e.target.value })} />
 

@@ -11,6 +11,7 @@ import Search from './pages/Search'
 import Settings from './pages/Settings'
 import UserShelf from './pages/UserShelf'
 import Inbox from './pages/Inbox'
+import Review from './pages/Review'
 
 function InboxLink({ userId }: { userId: string }) {
   const [n, setN] = useState(0)
@@ -78,6 +79,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Shelf userId={userId!} />} />
           <Route path="/kereses" element={<Search userId={userId!} />} />
+          <Route path="/konyv/:id" element={<Review userId={userId!} />} />
           <Route path="/ajanlasok" element={<Inbox userId={userId!} />} />
           <Route path="/u/:username" element={<UserShelf userId={userId!} />} />
           <Route path="/beallitasok" element={<Settings userId={userId!} />} />
