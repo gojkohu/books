@@ -113,9 +113,44 @@ async function link(req: Request): Promise<Response> {
   return json(book)
 }
 
+// Bookline keresés (a robots.txt engedi a /search/search.action oldalt): a magyar
+// kiadások legnagyobb nyilvános listája. Csak „könyv” típusú tételeket adunk vissza.
+async function search(req: Request): Promise<Response> {
+  const q = (new URL(req.url).searchParams.get('q') ?? '').trim().slice(0, 120)
+  if (q.length < 2) return json([])
+  const res = await fetch(`https://bookline.hu/search/search.action?${new URLSearchParams({ searchfield: q })}`, {
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; books.tginfo.hu search)', 'accept-language': 'hu' },
+  })
+  if (!res.ok) return json({ error: `Bookline nem elérhető (${res.status})` }, 502)
+  const html = await readHtml(res)
+  const re = /<a class="o-product-figure__anchor" title="([^"]+)" href="([^"]+)"><img[^>]*data-interchange="\[([^,\]]+)/g
+  const out = []
+  for (const m of html.matchAll(re)) {
+    const label = decode(m[1])
+    if (!/\skönyv$/.test(label)) continue // e-könyv, hangoskönyv, egyéb termék kimarad
+    const name = label.replace(/\s+(antikvár\s+)?könyv$/, '')
+    const colon = name.match(/^([^:]{2,120}):\s+(.+)$/)
+    const path = decode(m[2]).replace(/&ca=[^&]*/, '')
+    out.push({
+      source: 'bookline',
+      source_id: path,
+      title: colon ? colon[2] : name,
+      authors: colon ? colon[1].split(/\s*,\s*/) : [],
+      cover_url: m[3].startsWith('http') ? m[3] : null,
+      languages: [],
+      first_publish_year: null,
+    })
+    if (out.length >= 15) break
+  }
+  return json(out)
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
+    if (pathname === '/api/search' && req.method === 'GET') {
+      try { return await search(req) } catch { return json({ error: 'Hiba a keresésben' }, 500) }
+    }
     if (pathname === '/api/link' && req.method === 'GET') {
       try { return await link(req) } catch { return json({ error: 'Hiba az oldal olvasásakor' }, 500) }
     }

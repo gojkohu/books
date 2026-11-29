@@ -4,11 +4,13 @@ import { searchBooks, type OLResult } from '../lib/openlibrary'
 import { searchWikidata } from '../lib/wikidata'
 import { googleCover, searchGoogle } from '../lib/covers'
 import ManualBook, { type Draft } from '../components/ManualBook'
+import { readLink, searchBookline } from '../lib/bookline'
 
 type Source = (q: string, langs: string[], signal?: AbortSignal) => Promise<OLResult[]>
-// Sorrend = megjelenítési elsőbbség: a Wikidata adja a pontos magyar címeket,
-// az Open Library a nagy katalógust, a Google Books (ha van kulcs) a magyar kiadásokat.
-const SOURCES: Source[] = [searchWikidata, searchBooks, searchGoogle]
+// Sorrend = megjelenítési elsőbbség: a Wikidata adja a művek pontos magyar címét,
+// a Bookline a friss magyar kiadásokat, az Open Library a nagy (főleg angol) katalógust,
+// a Google Books (ha van kulcs) a többit.
+const SOURCES: Source[] = [searchWikidata, searchBookline, searchBooks, searchGoogle]
 
 const keyOf = (b: OLResult) => `${b.source}:${b.source_id}`
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '')
@@ -76,11 +78,9 @@ export default function Search({ userId }: { userId: string }) {
     pending.current?.abort()
     setBusy(true); setLinkErr('')
     try {
-      const res = await fetch(`/api/link?url=${encodeURIComponent(url)}`)
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Nem sikerült beolvasni a linket')
+      const data = await readLink(url)
       setResults([])
-      openDraft(data as Draft)
+      openDraft(data)
     } catch (e) {
       setLinkErr((e as Error).message)
     } finally {
@@ -103,7 +103,16 @@ export default function Search({ userId }: { userId: string }) {
   }
 
   // A könyv sorát csak egyszer hozzuk létre; ha már létezik (más felvette), azt használjuk.
-  async function bookId(b: OLResult): Promise<string> {
+  async function bookId(found: OLResult): Promise<string> {
+    let b = found
+    // Bookline-találat: az adatlapról ISBN és nagy borító → közös könyvsor a linkes felvétellel
+    if (b.source === 'bookline') {
+      try {
+        const d = await readLink(`https://bookline.hu${b.source_id}`)
+        if (d.isbn) b = { ...b, source: 'isbn', source_id: d.isbn, cover_url: d.cover_url ?? b.cover_url,
+          first_publish_year: d.first_publish_year ?? b.first_publish_year }
+      } catch { /* marad a keresési találat adata */ }
+    }
     const find = () => supabase.from('books').select('id')
       .eq('source', b.source).eq('source_id', b.source_id).maybeSingle()
     const { data: existing } = await find()
