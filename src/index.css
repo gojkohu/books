@@ -406,3 +406,4 @@ button.big{padding:10px;font:600 1em var(--serif)}
 .buddy-notes .page{display:block;font:500 1.05em var(--hand);color:var(--acc)}
 .buddy-notes li p{margin:2px 0 0;overflow-wrap:anywhere}
 .buddy-add{display:flex;gap:6px;flex-wrap:wrap} .buddy-add input:first-child{width:70px;flex:none} .buddy-add input:nth-child(2){flex:1;min-width:160px}
+.modal:has(.share-card){z-index:110}

@@ -83,7 +83,6 @@ export default function Shelf({ userId }: { userId: string }) {
       )}
 
       <ShelfBoard items={shown} onOpen={openBook} />
-      {card && <ShareCard book={card} onClose={() => setCard(null)} />}
 
       {open && (
         <div className="modal" onClick={() => setOpen(null)}>
@@ -146,6 +145,7 @@ export default function Shelf({ userId }: { userId: string }) {
           </div>
         </div>
       )}
+      {card && <ShareCard book={card} onClose={() => setCard(null)} />}
     </>
   )
 }
