@@ -2,7 +2,7 @@ import type { Book } from './supabase'
 
 export type OLResult = Omit<Book, 'id'>
 
-export async function searchBooks(q: string, languages: string[]): Promise<OLResult[]> {
+export async function searchBooks(q: string, languages: string[], signal?: AbortSignal): Promise<OLResult[]> {
   const params = new URLSearchParams({
     q,
     limit: '24',
@@ -12,7 +12,7 @@ export async function searchBooks(q: string, languages: string[]): Promise<OLRes
   if (languages.length) {
     params.set('q', `${q} AND (${languages.map(l => `language:${l}`).join(' OR ')})`)
   }
-  const res = await fetch(`https://openlibrary.org/search.json?${params}`)
+  const res = await fetch(`https://openlibrary.org/search.json?${params}`, { signal })
   if (!res.ok) throw new Error('Keresési hiba')
   const data = await res.json()
   return data.docs.map((d: any) => ({

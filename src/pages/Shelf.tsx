@@ -47,8 +47,13 @@ export default function Shelf({ userId }: { userId: string }) {
       {open && (
         <div className="modal" onClick={() => setOpen(null)}>
           <div className="card" onClick={e => e.stopPropagation()}>
-            <h3>{open.book.title}</h3>
-            <p>{open.book.authors.join(', ')} {open.book.first_publish_year && `(${open.book.first_publish_year})`}</p>
+            <div className="detail">
+              {open.book.cover_url && <img src={open.book.cover_url} alt="" onError={e => { e.currentTarget.style.display = 'none' }} />}
+              <div>
+                <h3>{open.book.title}</h3>
+                <p>{open.book.authors.join(', ')} {open.book.first_publish_year && `(${open.book.first_publish_year})`}</p>
+              </div>
+            </div>
             <select value={open.status} onChange={e => save(open, { status: e.target.value as Status })}>
               {SHELVES.map(s => <option key={s.status} value={s.status}>{s.title}</option>)}
             </select>

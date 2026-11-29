@@ -38,3 +38,5 @@ textarea{min-height:100px}
 .stack{display:grid;gap:8px;margin-top:8px}
 blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--wood);opacity:.85}
 details summary{cursor:pointer}
+.detail{display:flex;gap:16px;align-items:flex-start} .detail h3{margin:0 0 6px} .detail p{margin:0}
+.detail img{width:96px;height:auto;border-radius:3px;box-shadow:2px 2px 8px #0005;flex:none}
