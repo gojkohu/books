@@ -13,5 +13,5 @@
   // Workers AI: a tagok saját szövegeinek (jegyzet, idézet, üzenet) gépi fordítása
   "ai": { "binding": "AI" },
   // a fordítás csak bejelentkezett tagoknak – a token ellenőrzéséhez (nyilvános projektcím)
-  "vars": { "SUPABASE_URL": "https://tbramxrgyftxyfwrkymo.supabase.co" }
+  "vars": { "SUPABASE_URL": "https://tbramxrgyftxyfwrkymo.supabase.co", "SUPABASE_KEY": "sb_publishable_WJJ7hQc8n48B06hwQuGABw_IHUlI5ye" }
 }

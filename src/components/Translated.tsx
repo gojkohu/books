@@ -13,7 +13,7 @@ async function fetchTranslation(text: string, to: string): Promise<string | null
       if (!token) return null
       const res = await fetch('/api/translate', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify({ text, to }),
       })
       if (!res.ok) return null

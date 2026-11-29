@@ -7,6 +7,7 @@ type Env = {
   ASSETS: { fetch: (req: Request) => Promise<Response> }
   AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string }> }
   SUPABASE_URL: string
+  SUPABASE_KEY: string // nyilvános (publishable) kulcs, a token ellenőrzéséhez
 }
 
 // Csak ismert könyves oldalakról olvasunk, hogy a végpont ne legyen nyílt proxy.
@@ -184,8 +185,7 @@ async function img(req: Request): Promise<Response> {
 const LANG_NAME: Record<string, string> = { hu: 'hungarian', en: 'english' }
 async function translate(req: Request, env: Env): Promise<Response> {
   const auth = req.headers.get('authorization') ?? ''
-  const apikey = req.headers.get('apikey') ?? ''
-  if (!auth.startsWith('Bearer ') || !apikey) return json({ error: 'login required' }, 401)
+  if (!auth.startsWith('Bearer ')) return json({ error: 'login required' }, 401)
   const body = await req.json().catch(() => null) as { text?: string; to?: string } | null
   const text = (body?.text ?? '').trim()
   const to = body?.to === 'hu' ? 'hu' : 'en'
@@ -201,7 +201,7 @@ async function translate(req: Request, env: Env): Promise<Response> {
   const hit = await cache.match(cacheKey)
   if (hit) return new Response(hit.body, { headers: { 'content-type': 'application/json; charset=utf-8' } })
 
-  const user = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { authorization: auth, apikey } })
+  const user = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { authorization: auth, apikey: env.SUPABASE_KEY } })
   if (!user.ok) return json({ error: 'login required' }, 401)
 
   const out = await env.AI.run('@cf/meta/m2m100-1.2b', { text, source_lang: LANG_NAME[from], target_lang: LANG_NAME[to] })
