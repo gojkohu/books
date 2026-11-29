@@ -34,3 +34,7 @@ textarea{min-height:100px}
 .check{display:flex;gap:8px;align-items:center} .check input{width:auto}
 .users{list-style:none;padding:0;display:grid;gap:8px}
 .users li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff5;border-radius:8px;padding:8px 12px}
+.badge{background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;margin-left:5px;font-size:.8em}
+.stack{display:grid;gap:8px;margin-top:8px}
+blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--wood);opacity:.85}
+details summary{cursor:pointer}

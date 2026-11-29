@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { NavLink, Route, Routes, Navigate } from 'react-router-dom'
+import { NavLink, Route, Routes, Navigate, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import Login from './pages/Login'
@@ -9,6 +9,18 @@ import Admin from './pages/Admin'
 import Shelf from './pages/Shelf'
 import Search from './pages/Search'
 import Settings from './pages/Settings'
+import UserShelf from './pages/UserShelf'
+import Inbox from './pages/Inbox'
+
+function InboxLink({ userId }: { userId: string }) {
+  const [n, setN] = useState(0)
+  const loc = useLocation()
+  useEffect(() => {
+    supabase.from('recommendations').select('id', { count: 'exact', head: true })
+      .eq('to_user', userId).eq('seen', false).then(({ count }) => setN(count ?? 0))
+  }, [userId, loc.pathname])
+  return <NavLink to="/ajanlasok">Ajánlások{n > 0 && <b className="badge">{n}</b>}</NavLink>
+}
 
 type Gate = 'loading' | 'enroll' | 'verify' | 'ok'
 
@@ -56,6 +68,7 @@ export default function App() {
         <nav>
           <NavLink to="/">Polcom</NavLink>
           <NavLink to="/kereses">Keresés</NavLink>
+          <InboxLink userId={userId!} />
           <NavLink to="/beallitasok">Beállítások</NavLink>
           {profile.is_admin && <NavLink to="/admin">Admin</NavLink>}
           <button onClick={() => supabase.auth.signOut()}>Kilépés</button>
@@ -65,6 +78,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Shelf userId={userId!} />} />
           <Route path="/kereses" element={<Search userId={userId!} />} />
+          <Route path="/ajanlasok" element={<Inbox userId={userId!} />} />
+          <Route path="/u/:username" element={<UserShelf userId={userId!} />} />
           <Route path="/beallitasok" element={<Settings userId={userId!} />} />
           <Route path="/admin" element={profile.is_admin ? <Admin /> : <Navigate to="/" />} />
           <Route path="*" element={<Navigate to="/" />} />
