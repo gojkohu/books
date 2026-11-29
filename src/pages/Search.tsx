@@ -3,6 +3,7 @@ import { supabase, type Status } from '../lib/supabase'
 import { searchBooks, type OLResult } from '../lib/openlibrary'
 import { searchWikidata } from '../lib/wikidata'
 import { googleCover, searchGoogle } from '../lib/covers'
+import ManualBook, { type Draft } from '../components/ManualBook'
 
 type Source = (q: string, langs: string[], signal?: AbortSignal) => Promise<OLResult[]>
 // Sorrend = megjelenítési elsőbbség: a Wikidata adja a pontos magyar címeket,
@@ -32,6 +33,12 @@ export default function Search({ userId }: { userId: string }) {
   const [results, setResults] = useState<OLResult[]>([])
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState<Record<string, boolean>>({})
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [draftNo, setDraftNo] = useState(0)
+  const [linkErr, setLinkErr] = useState('')
+  const isUrl = /^https?:\/\//i.test(q.trim())
+
+  function openDraft(d: Draft) { setDraft(d); setDraftNo(n => n + 1) }
 
   useEffect(() => {
     supabase.from('profiles').select('languages').eq('id', userId).single()
@@ -64,17 +71,35 @@ export default function Search({ userId }: { userId: string }) {
     }
   }, [langs])
 
+  // Könyvesbolt/katalógus link (Bookline, Libri, Moly…) → kitöltött felvételi űrlap
+  const lookupLink = useCallback(async (url: string) => {
+    pending.current?.abort()
+    setBusy(true); setLinkErr('')
+    try {
+      const res = await fetch(`/api/link?url=${encodeURIComponent(url)}`)
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Nem sikerült beolvasni a linket')
+      setResults([])
+      openDraft(data as Draft)
+    } catch (e) {
+      setLinkErr((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }, [])
+
   // Gyors előszűrő: gépelés közben, rövid szünet után automatikusan keres
   useEffect(() => {
     const query = q.trim()
     if (query.length < 3) return
-    const t = setTimeout(() => run(query), 400)
+    const t = setTimeout(() => (/^https?:\/\//i.test(query) ? lookupLink(query) : run(query)), 400)
     return () => clearTimeout(t)
-  }, [q, run])
+  }, [q, run, lookupLink])
 
   function go(e: React.FormEvent) {
     e.preventDefault()
-    if (q.trim()) run(q.trim())
+    const query = q.trim()
+    if (query) (isUrl ? lookupLink(query) : run(query))
   }
 
   // A könyv sorát csak egyszer hozzuk létre; ha már létezik (más felvette), azt használjuk.
@@ -95,25 +120,35 @@ export default function Search({ userId }: { userId: string }) {
     throw new Error(error?.message ?? 'A könyv mentése nem sikerült')
   }
 
-  async function add(b: OLResult, status: Status) {
+  async function add(b: OLResult, status: Status): Promise<boolean> {
     try {
       const book_id = await bookId(b)
       const { error } = await supabase.from('user_books').upsert(
         { user_id: userId, book_id, status }, { onConflict: 'user_id,book_id' })
       if (error) throw new Error(error.message)
       setAdded(a => ({ ...a, [keyOf(b)]: true }))
+      return true
     } catch (e) {
       alert((e as Error).message)
+      return false
     }
   }
 
   return (
     <>
       <form onSubmit={go} className="row">
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Cím vagy szerző…" />
-        <button className="primary" disabled={busy}>{busy ? '…' : 'Keresés'}</button>
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Cím, szerző vagy a könyv linkje…" />
+        <button className="primary" disabled={busy}>{busy ? '…' : isUrl ? 'Beolvasás' : 'Keresés'}</button>
       </form>
-      <p className="hint">Nyelvszűrő: {langs.join(', ') || 'nincs'} (a Beállításokban módosítható)</p>
+      <p className="hint">
+        Nyelvszűrő: {langs.join(', ') || 'nincs'} (a Beállításokban módosítható).{' '}
+        Nem találod? Másold be a könyv linkjét (Bookline, Libri, Moly…), vagy{' '}
+        <button className="link inline" onClick={() => openDraft({
+          title: isUrl ? '' : q.trim(), authors: [], cover_url: null, first_publish_year: null,
+        })}>vedd fel kézzel</button>.
+      </p>
+      {linkErr && <p className="msg">⚠ {linkErr}</p>}
+      {draft && <ManualBook key={draftNo} initial={draft} onAdd={add} onCancel={() => setDraft(null)} />}
       <ul className="results">
         {results.map(b => (
           <li key={keyOf(b)}>

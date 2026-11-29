@@ -40,3 +40,7 @@ blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--wood);opaci
 details summary{cursor:pointer}
 .detail{display:flex;gap:16px;align-items:flex-start} .detail h3{margin:0 0 6px} .detail p{margin:0}
 .detail img{width:96px;height:auto;border-radius:3px;box-shadow:2px 2px 8px #0005;flex:none}
+.manual{margin:12px 0} .manual-grid{display:flex;gap:12px;align-items:flex-start}
+.manual-grid img,.manual-grid .noimg{width:80px;height:120px;object-fit:cover;border-radius:3px;flex:none;box-shadow:2px 2px 6px #0004}
+.manual-grid .stack{flex:1;margin:0}
+button.link.inline{padding:0;font-size:inherit}
