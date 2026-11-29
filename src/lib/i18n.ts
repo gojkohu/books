@@ -176,6 +176,15 @@ const EN: Record<string, string> = {
   'Nem találod? Másold be a könyv linkjét (Bookline, Libri, Moly…), vagy': "Can't find it? Paste the book's link (Bookline, Libri, Moly…), or",
   'Beolvasás': 'Read link', 'Elolvastam': 'Read it', 'Olvasom': 'Reading', 'Nincs.': 'None.', 'Jóváhagyásra váró (': 'Waiting for approval (', 'Jóváhagyott felhasználók (': 'Approved users (',
   'E-mail előzetes jóváhagyása ': 'Pre-approve an email',
+  '1. Telepíts egy hitelesítő appot (Google Authenticator, Microsoft Authenticator, Authy, 1Password…).': '1. Install an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password…).',
+  '2. Add hozzá a fiókot az appodhoz egy érintéssel:': '2. Add the account to your app with one tap:', '📲 Megnyitás a hitelesítő appban': '📲 Open in authenticator app',
+  'Nem nyílt meg az app?': "The app didn't open?", '📋 Kulcs másolása': '📋 Copy key', '✔ Kimásolva': '✔ Copied', '📋 Beillesztés': '📋 Paste',
+  'Az appban válaszd a „Kulcs megadása” / „Enter a setup key” lehetőséget, és illeszd be ezt a kulcsot (fióknév: Könyvespolc):': 'In the app choose “Enter a setup key” and paste this key (account name: Könyvespolc):',
+  'Vagy olvasd be egy másik eszközzel ezt a QR-kódot:': 'Or scan this QR code with another device:',
+  '2. Olvasd be a QR-kódot a telefonod hitelesítő appjával:': "2. Scan the QR code with your phone's authenticator app:",
+  'Az appban válaszd a „Kulcs megadása” lehetőséget, és írd be ezt a kulcsot (fióknév: Könyvespolc):': 'In the app choose “Enter a setup key” and type this key (account name: Könyvespolc):',
+  '3. Térj vissza ide, és írd be az appban látható 6 jegyű kódot:': '3. Come back here and enter the 6-digit code shown in the app:',
+  'A vágólapra másolt kód beillesztése': 'Paste the code from the clipboard',
   'eredeti': 'original', 'fordítás': 'translation', 'gépi fordítás': 'machine translation',
 }
 

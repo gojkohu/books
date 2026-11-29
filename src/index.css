@@ -491,3 +491,11 @@ a.pill{text-decoration:none;color:var(--ink);padding:5px 12px;border-radius:99px
 .book:not(.book--cover) .sticker::after{content:"💗";font-size:10px}
 .book:not(.book--cover) .lock{left:50%;transform:translateX(-50%);top:auto;bottom:16px;font-size:10px}
 .login-lang{display:flex;justify-content:flex-end}
+/* kétlépcsős azonosítás telefonon */
+.app-link{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:14px;background:var(--acc);color:#fff;font:600 1.05em var(--serif)}
+.app-link.disabled{opacity:.5;pointer-events:none}
+.mfa-qr{width:200px;align-self:center;display:block;margin:0 auto}
+.mfa-alt{display:flex;flex-direction:column;gap:8px}
+.mfa-alt[open]{padding:8px 0}
+.mfa-key{display:block;padding:10px;border-radius:8px;background:var(--soft);font:600 1.05em ui-monospace,monospace;letter-spacing:.06em;word-break:break-all;text-align:center;user-select:all}
+.code-row{display:flex;gap:8px} .code-input{flex:1;font-size:1.4em;letter-spacing:.3em;text-align:center}
