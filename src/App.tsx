@@ -16,6 +16,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [gate, setGate] = useState<Gate>('loading')
   const [profile, setProfile] = useState<{ approved: boolean; is_admin: boolean } | null>(null)
+  const [diag, setDiag] = useState('')
   const userId = session?.user.id
 
   useEffect(() => {
@@ -28,7 +29,8 @@ export default function App() {
     if (!userId) return
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
     if (aal?.currentLevel === 'aal2') {
-      const { data } = await supabase.from('profiles').select('approved,is_admin').eq('id', userId).single()
+      const { data, error } = await supabase.from('profiles').select('approved,is_admin').eq('id', userId).single()
+      setDiag(error ? `Lekérdezési hiba: ${error.message}` : `Profil: approved=${data?.approved}, is_admin=${data?.is_admin}, aal=${aal.currentLevel}`)
       setProfile(data ?? { approved: false, is_admin: false })
       setGate('ok')
     } else {
@@ -45,7 +47,7 @@ export default function App() {
   if (!session) return <Login />
   if (gate === 'loading') return <p className="center">Betöltés…</p>
   if (gate !== 'ok') return <Mfa key={gate} mode={gate} onDone={check} />
-  if (!profile?.approved) return <Pending onRefresh={check} />
+  if (!profile?.approved) return <Pending onRefresh={check} diag={diag} />
 
   return (
     <>
