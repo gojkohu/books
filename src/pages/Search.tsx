@@ -4,6 +4,7 @@ import { searchBooks, type OLResult } from '../lib/openlibrary'
 import { searchWikidata } from '../lib/wikidata'
 import { googleCover, searchGoogle } from '../lib/covers'
 import ManualBook, { type Draft } from '../components/ManualBook'
+import { ensureBook } from '../lib/addBook'
 import { readLink, searchBookline } from '../lib/bookline'
 
 type Source = (q: string, langs: string[], signal?: AbortSignal) => Promise<OLResult[]>
@@ -103,35 +104,9 @@ export default function Search({ userId }: { userId: string }) {
   }
 
   // A könyv sorát csak egyszer hozzuk létre; ha már létezik (más felvette), azt használjuk.
-  async function bookId(found: OLResult): Promise<string> {
-    let b = found
-    // Bookline-találat: az adatlapról ISBN és nagy borító → közös könyvsor a linkes felvétellel
-    if (b.source === 'bookline') {
-      try {
-        const d = await readLink(`https://bookline.hu${b.source_id}`)
-        if (d.isbn) b = { ...b, source: 'isbn', source_id: d.isbn, cover_url: d.cover_url ?? b.cover_url,
-          first_publish_year: d.first_publish_year ?? b.first_publish_year }
-      } catch { /* marad a keresési találat adata */ }
-    }
-    const find = () => supabase.from('books').select('id')
-      .eq('source', b.source).eq('source_id', b.source_id).maybeSingle()
-    const { data: existing } = await find()
-    if (existing) return existing.id
-    const row = {
-      source: b.source, source_id: b.source_id, title: b.title, authors: b.authors,
-      cover_url: b.cover_url ?? await googleCover(b.title, b.authors[0]),
-      languages: b.languages, first_publish_year: b.first_publish_year,
-    }
-    const { data, error } = await supabase.from('books').insert(row).select('id').single()
-    if (data) return data.id
-    const { data: again } = await find() // párhuzamos felvétel esetén
-    if (again) return again.id
-    throw new Error(error?.message ?? 'A könyv mentése nem sikerült')
-  }
-
   async function add(b: OLResult, status: Status): Promise<boolean> {
     try {
-      const book_id = await bookId(b)
+      const book_id = await ensureBook(b)
       const { error } = await supabase.from('user_books').upsert(
         { user_id: userId, book_id, status }, { onConflict: 'user_id,book_id' })
       if (error) throw new Error(error.message)

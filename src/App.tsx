@@ -10,7 +10,8 @@ import Shelf from './pages/Shelf'
 import Search from './pages/Search'
 import Settings from './pages/Settings'
 import UserShelf from './pages/UserShelf'
-import Inbox from './pages/Inbox'
+import Discover from './pages/Discover'
+import { newBooksBadge } from './lib/recommend'
 import Review from './pages/Review'
 import Stats from './pages/Stats'
 import Wrapped from './pages/Wrapped'
@@ -20,12 +21,16 @@ import FriendShelf from './pages/FriendShelf'
 
 function InboxLink({ userId }: { userId: string }) {
   const [n, setN] = useState(0)
+  const [fresh, setFresh] = useState(0)
   const loc = useLocation()
   useEffect(() => {
     supabase.from('recommendations').select('id', { count: 'exact', head: true })
       .eq('to_user', userId).eq('seen', false).then(({ count }) => setN(count ?? 0))
   }, [userId, loc.pathname])
-  return <NavLink to="/ajanlasok">Ajánlások{n > 0 && <b className="badge">{n}</b>}</NavLink>
+  // új könyvek a követett szerzőktől (naponta legfeljebb kétszer kérdezzük le)
+  useEffect(() => { newBooksBadge(userId).then(setFresh).catch(() => {}) }, [userId, loc.pathname])
+  const total = n + (loc.pathname === '/ajanlasok' ? 0 : fresh)
+  return <NavLink to="/ajanlasok" title={fresh ? 'Új könyv jelent meg egy követett szerződtől' : undefined}>Ajánlások{total > 0 && <b className="badge">{total}</b>}</NavLink>
 }
 
 type Gate = 'loading' | 'enroll' | 'verify' | 'ok'
@@ -92,7 +97,7 @@ export default function App() {
           <Route path="/baratok" element={<Friends />} />
           <Route path="/barat/:username" element={<FriendShelf userId={userId!} />} />
           <Route path="/konyv/:id" element={<Review userId={userId!} />} />
-          <Route path="/ajanlasok" element={<Inbox userId={userId!} />} />
+          <Route path="/ajanlasok" element={<Discover userId={userId!} />} />
           <Route path="/u/:username" element={<UserShelf userId={userId!} />} />
           <Route path="/beallitasok" element={<Settings userId={userId!} />} />
           <Route path="/admin" element={profile.is_admin ? <Admin /> : <Navigate to="/" />} />
