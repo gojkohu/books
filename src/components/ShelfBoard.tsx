@@ -34,7 +34,11 @@ function spineStyle(title: string): CSSProperties {
   }
 }
 
-export default function ShelfBoard({ items, onOpen }: { items: UserBook[]; onOpen: (b: UserBook) => void }) {
+// Ennyi könyv fölött a polc gerincnézetre vált (a borító a könyv ablakában és a naplóban látszik)
+const SPINE_FROM = 14
+export type ShelfView = 'auto' | 'covers' | 'spines'
+
+export default function ShelfBoard({ items, onOpen, view = 'auto' }: { items: UserBook[]; onOpen: (b: UserBook) => void; view?: ShelfView }) {
   const [broken, setBroken] = useState<Record<string, boolean>>({})
   const [open, setOpen] = useState<Record<string, boolean>>({})
   // melyik polc lóg túl a 3 soron (a böngésző tördeli a könyveket, mi csak megmérjük)
@@ -56,8 +60,8 @@ export default function ShelfBoard({ items, onOpen }: { items: UserBook[]; onOpe
     return () => ro.disconnect()
   }, [items])
 
-  const renderBook = (i: UserBook) => {
-    const cover = i.book.cover_url && !broken[i.book.id]
+  const renderBook = (i: UserBook, spines: boolean) => {
+    const cover = !spines && i.book.cover_url && !broken[i.book.id]
     // néhány könyv kicsit megdől, mintha kézzel tették volna vissza
     const lean = hash(i.id) % 7 === 0
     // a szeretett könyvekből cetlik lógnak ki, mint a BookTok-polcokon
@@ -103,7 +107,7 @@ export default function ShelfBoard({ items, onOpen }: { items: UserBook[]; onOpe
                   <em>még üres ez a polc…</em>
                 </div>
               )}
-              {list.map(renderBook)}
+              {list.map(b => renderBook(b, view === 'spines' || (view === 'auto' && list.length > SPINE_FROM)))}
             </div>
             <D />
             <div className="board">

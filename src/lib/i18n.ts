@@ -13,7 +13,7 @@ export function getLang(): Lang {
     const v = localStorage.getItem(KEY)
     if (v === 'hu' || v === 'en') return v
   } catch { /* privát mód */ }
-  return navigator.language?.toLowerCase().startsWith('hu') ? 'hu' : 'en'
+  return 'hu' // magyar közösségi oldal: alapból magyar, angolra a fejléc kapcsolójával lehet váltani
 }
 export function setLang(l: Lang) {
   try { localStorage.setItem(KEY, l) } catch { /* ok */ }
@@ -171,6 +171,7 @@ const EN: Record<string, string> = {
   'Visszavonod a meghívást?': 'Cancel the invitation?', 'Kilépsz ebből a közös olvasásból? A közös jegyzetek is törlődnek.': 'Leave this buddy read? Your shared notes will be deleted too.',
   'Visszavonod a jelölést?': 'Cancel the friend request?', 'nincs értékelés': 'no rating',
   'Itt tudod jelölni a haladásodat. Kattints a polcon egy könyvre, és nyomd meg a „📖 Elkezdtem olvasni” gombot – utána itt egy érintéssel rögzítheted, hány oldalt olvastál.': 'Log your reading progress here. Click a book on your shelf and press “📖 I started reading” – then you can log the pages you read here with one tap.',
+  'Nézet': 'View', 'nézet: automatikus': 'view: automatic', 'nézet: borítók': 'view: covers', 'nézet: gerincek': 'view: spines',
   'eredeti': 'original', 'fordítás': 'translation', 'gépi fordítás': 'machine translation',
 }
 

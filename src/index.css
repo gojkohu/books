@@ -484,3 +484,9 @@ a.pill{text-decoration:none;color:var(--ink);padding:5px 12px;border-radius:99px
 .lang-switch{display:inline-flex;border:1px solid #67232c40;border-radius:99px;overflow:hidden}
 .lang-switch button{border:0;border-radius:0;padding:4px 9px;background:transparent;font:600 .78em var(--serif);color:var(--muted)}
 .lang-switch button.on{background:var(--acc);color:#fff}
+/* gerincnézet: a gerincen keskeny haladássáv, a „kedvenc” matrica szívecske */
+.book:not(.book--cover) .book-progress{left:3px;right:3px;height:6px;bottom:6px}
+.book:not(.book--cover) .book-progress b{display:none}
+.book:not(.book--cover) .sticker{font-size:0;padding:2px 3px;right:-6px;top:-4px}
+.book:not(.book--cover) .sticker::after{content:"💗";font-size:10px}
+.book:not(.book--cover) .lock{left:50%;transform:translateX(-50%);top:auto;bottom:16px;font-size:10px}

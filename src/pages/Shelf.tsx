@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { memberInput, supabase, type Status, type UserBook } from '../lib/supabase'
 import Stars from '../components/Stars'
-import ShelfBoard, { SHELVES } from '../components/ShelfBoard'
+import ShelfBoard, { SHELVES, type ShelfView } from '../components/ShelfBoard'
 import Progress from '../components/Progress'
 import { statusPatch } from '../lib/progress'
 import QuickRead from '../components/QuickRead'
@@ -20,6 +20,11 @@ export default function Shelf({ userId }: { userId: string }) {
   const [mood, setMood] = useState<string | null>(null)
   const [card, setCard] = useState<CardBook | null>(null)
   const [q, setQ] = useState('')
+  // a nézet csak ennek a böngészőnek a kényelmi beállítása
+  const [view, setView] = useState<ShelfView>(() => {
+    try { return (localStorage.getItem('shelf-view') as ShelfView) || 'auto' } catch { return 'auto' }
+  })
+  const changeView = (v: ShelfView) => { setView(v); try { localStorage.setItem('shelf-view', v) } catch { /* ok */ } }
   const [sort, setSort] = useState<'recent' | 'title' | 'author' | 'rating'>('recent')
 
   const load = useCallback(async () => {
@@ -103,10 +108,15 @@ export default function Shelf({ userId }: { userId: string }) {
             <option value="author">szerző szerint</option>
             <option value="rating">értékelés szerint</option>
           </select>
+          <select value={view} onChange={e => changeView(e.target.value as ShelfView)} aria-label="Nézet">
+            <option value="auto">nézet: automatikus</option>
+            <option value="covers">nézet: borítók</option>
+            <option value="spines">nézet: gerincek</option>
+          </select>
         </div>
       )}
       {q && shown.length === 0 && <p className="muted">Nincs ilyen könyv a polcodon. <a href="/kereses">Keresd meg és vedd fel →</a></p>}
-      <ShelfBoard items={shown} onOpen={openBook} />
+      <ShelfBoard items={shown} onOpen={openBook} view={view} />
 
       {open && (
         <div className="modal" onClick={() => setOpen(null)}>
