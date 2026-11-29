@@ -6,6 +6,7 @@ export type Review = {
   published?: string // saját megjelenési év/kiadás, felülírja a katalógus évszámát
   feelings?: string[]
   feelings_other?: string
+  moods?: string[]
   quote?: string
   quote_page?: string
   arc?: Partial<Record<ArcStep, string>>
@@ -48,3 +49,22 @@ export const ANSWERS: { key: 'yes' | 'maybe' | 'no'; label: string }[] = [
   { key: 'maybe', label: 'Talán 🤍' },
   { key: 'no', label: 'Nem igazán' },
 ]
+
+// Olvasási hangulat-címkék (review.moods) – ezek szerint lehet szűrni a polcot
+export const MOODS: { key: string; label: string }[] = [
+  { key: 'rainy', label: '🌧️ esős délután' },
+  { key: 'summer', label: '☀️ nyári olvasmány' },
+  { key: 'winter', label: '❄️ téli, takarós' },
+  { key: 'cry', label: '😭 sírós' },
+  { key: 'light', label: '🍃 könnyed' },
+  { key: 'dark', label: '🖤 sötét' },
+  { key: 'romance', label: '💌 romantikus' },
+  { key: 'adventure', label: '🗺️ kalandos' },
+  { key: 'thinking', label: '🤔 elgondolkodtató' },
+  { key: 'twist', label: '🌀 plot twist' },
+  { key: 'slowburn', label: '🕯️ slow burn' },
+  { key: 'enemies', label: '⚔️ enemies to lovers' },
+  { key: 'family', label: '🫶 found family' },
+  { key: 'unputdownable', label: '📖 letehetetlen' },
+]
+export const moodLabel = (k: string) => MOODS.find(m => m.key === k)?.label ?? `🏷️ ${k}`

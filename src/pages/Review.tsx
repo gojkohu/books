@@ -6,7 +6,7 @@ import RatingDetails from '../components/RatingDetails'
 import { SHELVES } from '../components/ShelfBoard'
 import Progress from '../components/Progress'
 import { statusPatch } from '../lib/progress'
-import { ANSWERS, ARC, FEELINGS, type Character, type Review as ReviewData } from '../lib/review'
+import { ANSWERS, ARC, FEELINGS, MOODS, moodLabel, type Character, type Review as ReviewData } from '../lib/review'
 
 type Row = {
   id: string
@@ -73,6 +73,8 @@ export default function Review({ userId }: { userId: string }) {
 
   const r = row.review ?? {}
   const feelings = new Set(r.feelings ?? [])
+  const moods = r.moods ?? []
+  const toggleMood = (k: string) => setReview('moods', moods.includes(k) ? moods.filter(x => x !== k) : [...moods, k].slice(0, 12))
   const characters: Character[] = r.characters?.length ? r.characters : [{ name: '', note: '' }]
   const setCharacter = (i: number, c: Partial<Character>) =>
     setReview('characters', characters.map((x, j) => (j === i ? { ...x, ...c } : x)))
@@ -152,6 +154,25 @@ export default function Review({ userId }: { userId: string }) {
             ))}
           </div>
           <input placeholder="más érzés…" value={r.feelings_other ?? ''} onChange={e => setReview('feelings_other', e.target.value)} />
+        </section>
+
+        <section className="jcard">
+          <h2 className="tape tape--rose">Hangulat-címkék</h2>
+          <p className="sub">Milyen könyv ez? A polcon ezek szerint szűrhetsz.</p>
+          <div className="pills moods">
+            {MOODS.map(m => (
+              <button key={m.key} type="button" className={`pill${moods.includes(m.key) ? ' on' : ''}`}
+                aria-pressed={moods.includes(m.key)} onClick={() => toggleMood(m.key)}>{m.label}</button>
+            ))}
+            {moods.filter(k => !MOODS.some(m => m.key === k)).map(k => (
+              <button key={k} type="button" className="pill on" aria-pressed="true" onClick={() => toggleMood(k)}>{moodLabel(k)} ✕</button>
+            ))}
+          </div>
+          <input placeholder="saját címke + Enter (pl. vonatos olvasás)" maxLength={30}
+            onKeyDown={e => {
+              const v = e.currentTarget.value.trim().toLowerCase()
+              if (e.key === 'Enter' && v) { if (!moods.includes(v)) toggleMood(v); e.currentTarget.value = '' }
+            }} />
         </section>
 
         <section className="jcard">

@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, type Status, type UserBook } from '../lib/supabase'
 import Stars from '../components/Stars'
 import ShelfBoard, { SHELVES } from '../components/ShelfBoard'
 import Progress from '../components/Progress'
 import { statusPatch } from '../lib/progress'
+import QuickRead from '../components/QuickRead'
+import ShareCard, { type CardBook } from '../components/ShareCard'
+import { moodLabel } from '../lib/review'
 
 export default function Shelf({ userId }: { userId: string }) {
   const [items, setItems] = useState<UserBook[]>([])
@@ -12,18 +15,34 @@ export default function Shelf({ userId }: { userId: string }) {
   const [to, setTo] = useState('')
   const [msg, setMsg] = useState('')
   const [info, setInfo] = useState('')
+  const [buddy, setBuddy] = useState('')
+  const [buddyInfo, setBuddyInfo] = useState('')
+  const [mood, setMood] = useState<string | null>(null)
+  const [card, setCard] = useState<CardBook | null>(null)
 
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('user_books')
-      .select('id,status,rating,ratings,note,page_count,current_page,started_at,finished_at,book:books(*)')
+      .select('id,status,rating,ratings,note,page_count,current_page,started_at,finished_at,quote:review->>quote,moods:review->moods,book:books(*)')
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
     setItems((data ?? []) as unknown as UserBook[])
   }, [userId])
   useEffect(() => { load() }, [load])
 
-  function openBook(b: UserBook) { setOpen(b); setInfo(''); setTo(''); setMsg('') }
+  function openBook(b: UserBook) { setOpen(b); setInfo(''); setTo(''); setMsg(''); setBuddy(''); setBuddyInfo('') }
+  const shareBook = (b: UserBook) => setCard({
+    title: b.book.title, authors: b.book.authors, cover_url: b.book.cover_url, status: b.status,
+    current_page: b.current_page, page_count: b.page_count, rating: b.rating, quote: b.quote ?? undefined,
+  })
+
+  // a polcon használt hangulat-címkék, gyakoriság szerint
+  const moods = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const i of items) for (const k of i.moods ?? []) m.set(k, (m.get(k) ?? 0) + 1)
+    return [...m.entries()].sort((a, b) => b[1] - a[1])
+  }, [items])
+  const shown = mood ? items.filter(i => i.moods?.includes(mood)) : items
 
   async function save(ub: UserBook, patch: Partial<Omit<UserBook, 'id' | 'book'>>) {
     await supabase.from('user_books').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', ub.id)
@@ -35,6 +54,11 @@ export default function Shelf({ userId }: { userId: string }) {
     setOpen(null)
     load()
   }
+  async function inviteBuddy(ub: UserBook) {
+    const { error } = await supabase.rpc('buddy_invite', { p_username: buddy, p_book_id: ub.book.id })
+    setBuddyInfo(error ? error.message : '✔ Meghívó elküldve – a Közös olvasás oldalon követheted')
+    if (!error) setBuddy('')
+  }
   async function recommend(ub: UserBook) {
     const { error } = await supabase.rpc('recommend_book', {
       p_username: to, p_book_id: ub.book.id, p_message: msg,
@@ -45,7 +69,21 @@ export default function Shelf({ userId }: { userId: string }) {
 
   return (
     <>
-      <ShelfBoard items={items} onOpen={openBook} />
+      <QuickRead items={items} userId={userId} onShare={shareBook}
+        onChanged={(id, p) => setItems(xs => xs.map(x => (x.id === id ? { ...x, ...p } : x)))} />
+
+      {moods.length > 0 && (
+        <div className="mood-filter" role="group" aria-label="Szűrés hangulat szerint">
+          <button className={`pill${mood ? '' : ' on'}`} onClick={() => setMood(null)}>mind</button>
+          {moods.map(([k, n]) => (
+            <button key={k} className={`pill${mood === k ? ' on' : ''}`} aria-pressed={mood === k}
+              onClick={() => setMood(mood === k ? null : k)}>{moodLabel(k)} <small>{n}</small></button>
+          ))}
+        </div>
+      )}
+
+      <ShelfBoard items={shown} onOpen={openBook} />
+      {card && <ShareCard book={card} onClose={() => setCard(null)} />}
 
       {open && (
         <div className="modal" onClick={() => setOpen(null)}>
@@ -75,6 +113,19 @@ export default function Shelf({ userId }: { userId: string }) {
             <Link className="journal-link" to={`/konyv/${open.id}`}>📝 Olvasónapló – részletes értékelés, érzések, idézetek…</Link>
             <textarea placeholder="Saját rövid leírás, gondolatok…" defaultValue={open.note ?? ''}
               onBlur={e => e.target.value !== (open.note ?? '') && save(open, { note: e.target.value })} />
+
+            <button onClick={() => shareBook(open)}>📸 Megosztható kártya (Instagram, TikTok)</button>
+
+            <details>
+              <summary>👯 Közös olvasás egy barátommal</summary>
+              <div className="stack">
+                <p className="hint">Mindketten látjátok egymás haladását, a jegyzetek pedig spoilermentesek: csak akkor látszanak, ha már ott tartasz.</p>
+                <input placeholder="Barátod felhasználóneve" value={buddy}
+                  onChange={e => setBuddy(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} />
+                <button className="primary" disabled={buddy.length < 3} onClick={() => inviteBuddy(open)}>Meghívás</button>
+                {buddyInfo && <p className="msg">{buddyInfo}</p>}
+              </div>
+            </details>
 
             <details>
               <summary>📨 Ajánlom valakinek</summary>

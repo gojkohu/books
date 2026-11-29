@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react'
+import { percent } from '../lib/progress'
+import { starText } from './Stars'
+import {
+  C, H, W, background, canvas, ensureFonts, footer, loadCover, polaroid, progressBar, shareOrDownload, slug, text, toBlob, wrap,
+} from '../lib/shareImage'
+
+export type CardBook = {
+  title: string
+  authors: string[]
+  cover_url: string | null
+  status: string
+  current_page?: number | null
+  page_count?: number | null
+  rating?: number | null
+  quote?: string
+}
+
+const SERIF = 'Fraunces, Georgia, serif'
+const HAND = 'Caveat, "Segoe Print", cursive'
+
+// „Most olvasom” / „Kiolvastam” sztorikártya rajzolása
+async function draw(b: CardBook) {
+  await ensureFonts()
+  const cover = await loadCover(b.cover_url)
+  const { c, g } = canvas()
+  background(g)
+  const kicker = b.status === 'reading' ? 'most olvasom…' : b.status === 'read' ? 'kiolvastam ✓' : 'a TBR-listámon 📌'
+  text(g, kicker, W / 2, 190, `500 96px ${HAND}`, C.merlot)
+  polaroid(g, cover, b.title, W / 2, 270, 470, -0.035, b.rating ? starText(Number(b.rating)) : undefined)
+
+  let y = b.rating ? 1300 : 1230
+  g.font = `600 70px ${SERIF}`
+  for (const l of wrap(g, b.title, W - 160, 2)) { text(g, l, W / 2, y, `600 70px ${SERIF}`, C.ink); y += 82 }
+  if (b.authors[0]) { text(g, b.authors.slice(0, 2).join(', '), W / 2, y + 6, `500 44px ${SERIF}`, C.plum); y += 70 }
+
+  const pct = percent(b.current_page, b.page_count)
+  if (b.status === 'reading' && (pct != null || b.current_page)) {
+    y += 20
+    progressBar(g, 140, y, W - 280, pct ?? 0)
+    const label = pct != null ? `${b.current_page} / ${b.page_count} oldal · ${pct}%` : `${b.current_page}. oldal`
+    text(g, label, W / 2, y + 96, `500 42px ${SERIF}`, C.plum)
+    y += 130
+  }
+  if (b.quote?.trim()) {
+    g.font = `italic 500 44px ${SERIF}`
+    const lines = wrap(g, `„${b.quote.trim()}”`, W - 220, 3)
+    y += 30
+    for (const l of lines) { text(g, l, W / 2, y + 40, `italic 500 44px ${SERIF}`, C.merlot); y += 58 }
+  }
+  footer(g)
+  return c
+}
+
+export default function ShareCard({ book, onClose }: { book: CardBook; onClose: () => void }) {
+  const [url, setUrl] = useState<string | null>(null)
+  const [blob, setBlob] = useState<Blob | null>(null)
+  const [msg, setMsg] = useState('')
+
+  useEffect(() => {
+    let cancelled = false, made: string | null = null
+    draw(book).then(toBlob).then(b => {
+      if (cancelled) return
+      if (!b) { setMsg('A kép nem készült el (a borító nem tölthető be).'); return }
+      made = URL.createObjectURL(b); setBlob(b); setUrl(made)
+    })
+    return () => { cancelled = true; if (made) URL.revokeObjectURL(made) }
+  }, [book])
+
+  async function share() {
+    if (!blob) return
+    const r = await shareOrDownload(blob, `${slug(book.title)}.png`, book.title)
+    setMsg(r === 'downloaded' ? '✔ Letöltve – feltöltheted Instagramra vagy TikTokra' : r === 'shared' ? '✔ Megosztva' : '')
+  }
+
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="card share-card" onClick={e => e.stopPropagation()}>
+        <h3>📸 Megosztható kártya</h3>
+        <div className="share-preview" style={{ aspectRatio: `${W} / ${H}` }}>
+          {url ? <img src={url} alt={`Megosztható kártya: ${book.title}`} /> : <span>{msg || 'Kártya készül…'}</span>}
+        </div>
+        <div className="row">
+          <button className="primary" disabled={!blob} onClick={share}>Megosztás / letöltés</button>
+          <button onClick={onClose}>Bezár</button>
+        </div>
+        {url && msg && <p className="msg">{msg}</p>}
+      </div>
+    </div>
+  )
+}

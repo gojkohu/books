@@ -144,7 +144,10 @@ export default function Stats({ userId }: { userId: string }) {
 
   return (
     <div className="stats">
-      <h1 className="stats-title">Olvasási statisztikám</h1>
+      <div className="stats-head">
+        <h1 className="stats-title">Olvasási statisztikám</h1>
+        <Link className="wrapped-link" to="/evem">🎁 Az olvasós évem</Link>
+      </div>
 
       <div className="tiles">
         <div className="tile"><b>{s.read}</b><span>kiolvasott könyv</span></div>

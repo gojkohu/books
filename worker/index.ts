@@ -145,6 +145,36 @@ async function search(req: Request): Promise<Response> {
   return json(out)
 }
 
+// Borítókép-proxy a megosztható képekhez: a böngésző csak azonos forrású (vagy CORS-os) képet
+// rajzolhat vászonra úgy, hogy utána menteni is lehessen. Csak ismert borító-tárhelyekről.
+const IMG_HOSTS = [
+  ...ALLOWED, 'archive.org', 'googleusercontent.com', 'books.google.com', 'wikimedia.org',
+  'media-amazon.com', 'ssl-images-amazon.com', 'gr-assets.com', 'static.libri.hu',
+]
+const imgAllowed = (host: string) => IMG_HOSTS.some(d => host === d || host.endsWith('.' + d))
+
+async function img(req: Request): Promise<Response> {
+  const raw = new URL(req.url).searchParams.get('url') ?? ''
+  let u: URL
+  try { u = new URL(raw) } catch { return new Response('bad url', { status: 400 }) }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return new Response('bad url', { status: 400 })
+  if (!imgAllowed(u.hostname)) return new Response('host not allowed', { status: 403 })
+  let res = await fetch(u.toString(), { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (konyvespolc)' } })
+  // átirányítás (pl. covers.openlibrary.org → archive.org) csak engedélyezett helyre
+  for (let i = 0; i < 4 && res.status >= 300 && res.status < 400; i++) {
+    const next = new URL(res.headers.get('location') ?? '', u)
+    if (!imgAllowed(next.hostname)) return new Response('redirect not allowed', { status: 403 })
+    u = next
+    res = await fetch(u.toString(), { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (konyvespolc)' } })
+  }
+  const type = res.headers.get('content-type') ?? ''
+  const len = Number(res.headers.get('content-length') ?? 0)
+  if (!res.ok || !type.startsWith('image/') || len > 5_000_000) return new Response('not an image', { status: 415 })
+  return new Response(res.body, {
+    headers: { 'content-type': type, 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff' },
+  })
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
@@ -153,6 +183,9 @@ export default {
     }
     if (pathname === '/api/link' && req.method === 'GET') {
       try { return await link(req) } catch { return json({ error: 'Hiba az oldal olvasásakor' }, 500) }
+    }
+    if (pathname === '/api/img' && req.method === 'GET') {
+      try { return await img(req) } catch { return new Response('error', { status: 502 }) }
     }
     if (pathname.startsWith('/api/')) return json({ error: 'Nincs ilyen végpont' }, 404)
     return env.ASSETS.fetch(req)

@@ -26,6 +26,8 @@ export type UserBook = {
   current_page?: number | null
   started_at?: string | null
   finished_at?: string | null
+  quote?: string | null // review->>quote (megosztható kártyához)
+  moods?: string[] | null // review->moods (hangulat-címkék)
   book: Book
 }
 export const LANGS: Record<string, string> = {
