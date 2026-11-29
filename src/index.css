@@ -407,3 +407,51 @@ button.big{padding:10px;font:600 1em var(--serif)}
 .buddy-notes li p{margin:2px 0 0;overflow-wrap:anywhere}
 .buddy-add{display:flex;gap:6px;flex-wrap:wrap} .buddy-add input:first-child{width:70px;flex:none} .buddy-add input:nth-child(2){flex:1;min-width:160px}
 .modal:has(.share-card){z-index:110}
+
+/* barátok */
+.friends{display:flex;flex-direction:column;gap:20px;padding-bottom:30px}
+.friend-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.friend-list li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.friend-list .row{margin-left:auto}
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:600 1.1em var(--serif);color:#fff;background:linear-gradient(135deg,#b78989,#67232c)}
+.friend-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.friend-main small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.pill{text-decoration:none;color:var(--ink);padding:5px 12px;border-radius:99px;border:1px solid #b7898940;background:var(--soft)}
+.friend-quote{font:italic 1.02em var(--serif);color:var(--acc)}
+.share-opts{display:flex;flex-direction:column;gap:8px}
+.share-opts .check{display:flex;gap:10px;align-items:flex-start}
+.share-opts .check input{width:auto;margin-top:4px}
+.share-opts span{display:flex;flex-direction:column} .share-opts small{color:var(--muted)}
+.lock{position:absolute;left:4px;top:4px;font-size:12px;padding:1px 3px;border-radius:6px;background:#fdf9f6dd;pointer-events:none}
+.check{display:flex;gap:8px;align-items:center} .check input{width:auto}
+
+/* több polcsor: minden sor saját deszkával, a díszek az utolsó sor végén */
+.shelf-row{position:relative}
+.shelf-row+.shelf-row{margin-top:12px}
+.shelf{overflow-x:hidden}
+.more-row{display:flex;justify-content:center;padding:10px 0 12px}
+.more-row .pill{background:var(--paper);font:600 .9em var(--serif);color:var(--acc);box-shadow:0 2px 6px #5e3a3c26}
+/* kereső és rendezés a polc fölött */
+.shelf-tools{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.shelf-tools input{flex:1;min-width:180px;border-radius:99px;padding:8px 14px;border:1px solid #b7898955;background:var(--paper)}
+.shelf-tools select{width:auto;border-radius:99px;padding:8px 12px;border:1px solid #b7898955;background:var(--paper)}
+
+/* sokkönyves polc: a böngésző sorokba tördeli a könyveket, minden sor alatt deszka (háttérként),
+   a legalsó sor a valódi deszkán áll; 3 sor fölött lenyitható */
+:root{--line:138px;--rowgap:40px;--shelf-top:30px}
+@media (max-width:560px){:root{--line:122px;--rowgap:36px;--shelf-top:28px}}
+.shelf{flex-wrap:wrap;align-items:flex-end;row-gap:var(--rowgap);overflow:hidden;margin-right:0;padding:var(--shelf-top) 110px 0 20px;
+  max-height:calc(var(--shelf-top) + 3 * var(--line) + 2 * var(--rowgap));
+  background:linear-gradient(to bottom,#0000 0 var(--line),
+      #5e3a3c1a var(--line),var(--board-t) calc(var(--line) + 3px),var(--board) calc(var(--line) + 12px),var(--board-b) calc(var(--line) + 22px),
+      #5e3a3c40 calc(var(--line) + 22px),#5e3a3c00 calc(var(--line) + 32px),#0000 0)
+    0 var(--shelf-top)/100% calc(var(--line) + var(--rowgap)) repeat-y}
+.shelf--open{max-height:none}
+@media (max-width:560px){.shelf{padding:var(--shelf-top) 86px 0 12px}}
+.book{height:var(--line);display:flex;align-items:flex-end}
+.book .tabs{top:calc(var(--line) - 126px)}
+.empty{min-height:var(--line)}
+.book-inner{position:relative;display:block;isolation:isolate}
+.book .tabs{top:0}
+.book--cover::after{display:none}
+.book--cover .book-inner::after{content:"";position:absolute;inset:0 auto 0 0;width:8px;border-radius:2px 0 0 2px;pointer-events:none;background:linear-gradient(90deg,#0000003d,#ffffff38 45%,#0000)}

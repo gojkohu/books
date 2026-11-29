@@ -19,34 +19,41 @@ export type CardBook = {
 const SERIF = 'Fraunces, Georgia, serif'
 const HAND = 'Caveat, "Segoe Print", cursive'
 
-// „Most olvasom” / „Kiolvastam” sztorikártya rajzolása
+// „Most olvasom” / „Kiolvastam” sztorikártya rajzolása; a tartalom függőlegesen középre kerül
 async function draw(b: CardBook) {
   await ensureFonts()
   const cover = await loadCover(b.cover_url)
   const { c, g } = canvas()
   background(g)
   const kicker = b.status === 'reading' ? 'most olvasom…' : b.status === 'read' ? 'kiolvastam ✓' : 'a TBR-listámon 📌'
-  text(g, kicker, W / 2, 190, `500 96px ${HAND}`, C.merlot)
-  polaroid(g, cover, b.title, W / 2, 270, 470, -0.035, b.rating ? starText(Number(b.rating)) : undefined)
-
-  let y = b.rating ? 1300 : 1230
-  g.font = `600 70px ${SERIF}`
-  for (const l of wrap(g, b.title, W - 160, 2)) { text(g, l, W / 2, y, `600 70px ${SERIF}`, C.ink); y += 82 }
-  if (b.authors[0]) { text(g, b.authors.slice(0, 2).join(', '), W / 2, y + 6, `500 44px ${SERIF}`, C.plum); y += 70 }
-
   const pct = percent(b.current_page, b.page_count)
-  if (b.status === 'reading' && (pct != null || b.current_page)) {
-    y += 20
+  const showProgress = b.status === 'reading' && (pct != null || !!b.current_page)
+  const cap = b.rating ? starText(Number(b.rating)) : undefined
+  const pw = 540, polH = pw * 1.5 + 26 + (cap ? 110 : 26)
+  g.font = `600 70px ${SERIF}`
+  const titleLines = wrap(g, b.title, W - 160, 2)
+  g.font = `italic 500 46px ${SERIF}`
+  const quoteLines = b.quote?.trim() ? wrap(g, `„${b.quote.trim()}”`, W - 220, 3) : []
+  // magasságok összeadása a középre igazításhoz
+  const hKicker = 130, hPol = polH + 90, hTitle = titleLines.length * 82 + (b.authors[0] ? 70 : 0)
+  const hProg = showProgress ? 150 : 0, hQuote = quoteLines.length ? 40 + quoteLines.length * 60 : 0
+  const total = hKicker + hPol + hTitle + hProg + hQuote
+  let y = Math.max(60, (H - 170 - total) / 2)
+
+  text(g, kicker, W / 2, y + 90, `500 100px ${HAND}`, C.merlot); y += hKicker
+  polaroid(g, cover, b.title, W / 2, y + 20, pw, -0.035, cap); y += hPol
+  for (const l of titleLines) { text(g, l, W / 2, y + 60, `600 70px ${SERIF}`, C.ink); y += 82 }
+  if (b.authors[0]) { text(g, b.authors.slice(0, 2).join(', '), W / 2, y + 50, `500 46px ${SERIF}`, C.plum); y += 70 }
+  if (showProgress) {
+    y += 30
     progressBar(g, 140, y, W - 280, pct ?? 0)
     const label = pct != null ? `${b.current_page} / ${b.page_count} oldal · ${pct}%` : `${b.current_page}. oldal`
     text(g, label, W / 2, y + 96, `500 42px ${SERIF}`, C.plum)
-    y += 130
+    y += 120
   }
-  if (b.quote?.trim()) {
-    g.font = `italic 500 44px ${SERIF}`
-    const lines = wrap(g, `„${b.quote.trim()}”`, W - 220, 3)
-    y += 30
-    for (const l of lines) { text(g, l, W / 2, y + 40, `italic 500 44px ${SERIF}`, C.merlot); y += 58 }
+  if (quoteLines.length) {
+    y += 40
+    for (const l of quoteLines) { text(g, l, W / 2, y + 40, `italic 500 46px ${SERIF}`, C.merlot); y += 60 }
   }
   footer(g)
   return c

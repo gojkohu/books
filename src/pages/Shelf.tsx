@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supabase, type Status, type UserBook } from '../lib/supabase'
+import { memberInput, supabase, type Status, type UserBook } from '../lib/supabase'
 import Stars from '../components/Stars'
 import ShelfBoard, { SHELVES } from '../components/ShelfBoard'
 import Progress from '../components/Progress'
@@ -19,11 +19,13 @@ export default function Shelf({ userId }: { userId: string }) {
   const [buddyInfo, setBuddyInfo] = useState('')
   const [mood, setMood] = useState<string | null>(null)
   const [card, setCard] = useState<CardBook | null>(null)
+  const [q, setQ] = useState('')
+  const [sort, setSort] = useState<'recent' | 'title' | 'author' | 'rating'>('recent')
 
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('user_books')
-      .select('id,status,rating,ratings,note,page_count,current_page,started_at,finished_at,quote:review->>quote,moods:review->moods,book:books(*)')
+      .select('id,status,rating,ratings,note,page_count,current_page,started_at,finished_at,hidden,quote:review->>quote,moods:review->moods,book:books(*)')
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
     setItems((data ?? []) as unknown as UserBook[])
@@ -42,7 +44,17 @@ export default function Shelf({ userId }: { userId: string }) {
     for (const i of items) for (const k of i.moods ?? []) m.set(k, (m.get(k) ?? 0) + 1)
     return [...m.entries()].sort((a, b) => b[1] - a[1])
   }, [items])
-  const shown = mood ? items.filter(i => i.moods?.includes(mood)) : items
+  const shown = useMemo(() => {
+    const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    const nq = norm(q.trim())
+    let list = mood ? items.filter(i => i.moods?.includes(mood)) : items
+    if (nq) list = list.filter(i => norm(i.book.title + ' ' + i.book.authors.join(' ')).includes(nq))
+    const surname = (i: UserBook) => norm(i.book.authors[0]?.split(' ').slice(-1)[0] ?? '~')
+    if (sort === 'title') list = [...list].sort((a, b) => a.book.title.localeCompare(b.book.title, 'hu'))
+    if (sort === 'author') list = [...list].sort((a, b) => surname(a).localeCompare(surname(b), 'hu'))
+    if (sort === 'rating') list = [...list].sort((a, b) => Number(b.rating ?? 0) - Number(a.rating ?? 0))
+    return list
+  }, [items, mood, q, sort])
 
   async function save(ub: UserBook, patch: Partial<Omit<UserBook, 'id' | 'book'>>) {
     await supabase.from('user_books').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', ub.id)
@@ -82,6 +94,18 @@ export default function Shelf({ userId }: { userId: string }) {
         </div>
       )}
 
+      {items.length > 8 && (
+        <div className="shelf-tools">
+          <input type="search" placeholder="🔍 keresés a polcon (cím, szerző)" value={q} onChange={e => setQ(e.target.value)} aria-label="Keresés a polcon" />
+          <select value={sort} onChange={e => setSort(e.target.value as typeof sort)} aria-label="Rendezés">
+            <option value="recent">legutóbbi elöl</option>
+            <option value="title">cím szerint</option>
+            <option value="author">szerző szerint</option>
+            <option value="rating">értékelés szerint</option>
+          </select>
+        </div>
+      )}
+      {q && shown.length === 0 && <p className="muted">Nincs ilyen könyv a polcodon. <a href="/kereses">Keresd meg és vedd fel →</a></p>}
       <ShelfBoard items={shown} onOpen={openBook} />
 
       {open && (
@@ -114,13 +138,17 @@ export default function Shelf({ userId }: { userId: string }) {
               onBlur={e => e.target.value !== (open.note ?? '') && save(open, { note: e.target.value })} />
 
             <button onClick={() => shareBook(open)}>📸 Megosztható kártya (Instagram, TikTok)</button>
+            <label className="check">
+              <input type="checkbox" checked={!!open.hidden} onChange={e => save(open, { hidden: e.target.checked })} />
+              🔒 Csak én látom (a barátaim és a nyilvános polcom elől is rejtve)
+            </label>
 
             <details>
               <summary>👯 Közös olvasás egy barátommal</summary>
               <div className="stack">
                 <p className="hint">Mindketten látjátok egymás haladását, a jegyzetek pedig spoilermentesek: csak akkor látszanak, ha már ott tartasz.</p>
-                <input placeholder="Barátod felhasználóneve" value={buddy}
-                  onChange={e => setBuddy(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} />
+                <input placeholder="Barátod felhasználóneve vagy e-mail-címe" value={buddy}
+                  onChange={e => setBuddy(memberInput(e.target.value))} />
                 <button className="primary" disabled={buddy.length < 3} onClick={() => inviteBuddy(open)}>Meghívás</button>
                 {buddyInfo && <p className="msg">{buddyInfo}</p>}
               </div>
@@ -129,8 +157,8 @@ export default function Shelf({ userId }: { userId: string }) {
             <details>
               <summary>📨 Ajánlom valakinek</summary>
               <div className="stack">
-                <input placeholder="Felhasználónév" value={to}
-                  onChange={e => setTo(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} />
+                <input placeholder="Felhasználónév vagy e-mail-cím" value={to}
+                  onChange={e => setTo(memberInput(e.target.value))} />
                 <textarea placeholder="Rövid üzenet (nem kötelező)" maxLength={500} value={msg}
                   onChange={e => setMsg(e.target.value)} style={{ minHeight: 60 }} />
                 <button className="primary" disabled={to.length < 3} onClick={() => recommend(open)}>Ajánlás küldése</button>

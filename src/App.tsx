@@ -15,6 +15,8 @@ import Review from './pages/Review'
 import Stats from './pages/Stats'
 import Wrapped from './pages/Wrapped'
 import Buddies from './pages/Buddies'
+import Friends from './pages/Friends'
+import FriendShelf from './pages/FriendShelf'
 
 function InboxLink({ userId }: { userId: string }) {
   const [n, setN] = useState(0)
@@ -73,7 +75,7 @@ export default function App() {
           <NavLink to="/">Polcom</NavLink>
           <NavLink to="/kereses">Keresés</NavLink>
           <NavLink to="/statisztika">Statisztika</NavLink>
-          <NavLink to="/kozos-olvasas">Közös olvasás</NavLink>
+          <NavLink to="/baratok">Barátok</NavLink>
           <InboxLink userId={userId!} />
           <NavLink to="/beallitasok">Beállítások</NavLink>
           {profile.is_admin && <NavLink to="/admin">Admin</NavLink>}
@@ -87,6 +89,8 @@ export default function App() {
           <Route path="/statisztika" element={<Stats userId={userId!} />} />
           <Route path="/evem" element={<Wrapped userId={userId!} />} />
           <Route path="/kozos-olvasas" element={<Buddies />} />
+          <Route path="/baratok" element={<Friends />} />
+          <Route path="/barat/:username" element={<FriendShelf userId={userId!} />} />
           <Route path="/konyv/:id" element={<Review userId={userId!} />} />
           <Route path="/ajanlasok" element={<Inbox userId={userId!} />} />
           <Route path="/u/:username" element={<UserShelf userId={userId!} />} />

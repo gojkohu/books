@@ -28,6 +28,7 @@ export type UserBook = {
   finished_at?: string | null
   quote?: string | null // review->>quote (megosztható kártyához)
   moods?: string[] | null // review->moods (hangulat-címkék)
+  hidden?: boolean // a barátok elől is rejtett
   book: Book
 }
 export const LANGS: Record<string, string> = {
@@ -38,4 +39,10 @@ export const LANGS: Record<string, string> = {
 export const ISO1: Record<string, string> = {
   hun: 'hu', eng: 'en', ger: 'de', fre: 'fr', spa: 'es',
   ita: 'it', rus: 'ru', slo: 'sk', rum: 'ro', pol: 'pl',
+}
+
+// Tag azonosítása felhasználónévvel vagy e-mail-címmel (a szerver mindkettőt elfogadja)
+export const memberInput = (v: string) => {
+  const s = v.trim().toLowerCase()
+  return s.includes('@') ? s.replace(/[^a-z0-9._%+\-@]/g, '') : s.replace(/[^a-z0-9_]/g, '')
 }
