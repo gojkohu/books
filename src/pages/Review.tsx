@@ -87,12 +87,17 @@ export default function Review({ userId }: { userId: string }) {
       </div>
 
       <header className="jcard journal-head">
-        {row.book.cover_url
-          ? <img className="journal-cover" src={row.book.cover_url} alt="" />
-          : <div className="journal-cover noimg">📖</div>}
+        <span className="stickers" aria-hidden="true"><i>✨</i><i>📚</i><i>💗</i><i>☕</i></span>
+        <figure className="polaroid">
+          {row.book.cover_url
+            ? <img className="journal-cover" src={row.book.cover_url} alt="" />
+            : <div className="journal-cover noimg">📖</div>}
+          <figcaption>{row.rating ? '★'.repeat(row.rating) : row.status === 'reading' ? 'most olvasom…' : row.status === 'want' ? 'TBR 📌' : 'kiolvastam ✓'}</figcaption>
+          {row.rating === 5 && <span className="stamp">kedvenc</span>}
+        </figure>
         <div className="journal-meta">
           <p className="journal-kicker">Olvasónaplóm</p>
-          <h1>{row.book.title}</h1>
+          <h1><mark>{row.book.title}</mark></h1>
           <p className="journal-author">{row.book.authors.join(', ')}</p>
           <div className="meta-grid">
             <label>Műfaj<input value={r.genre ?? ''} onChange={e => setReview('genre', e.target.value)} placeholder="pl. krimi, fantasy" /></label>
@@ -124,7 +129,7 @@ export default function Review({ userId }: { userId: string }) {
           <RatingDetails value={row.ratings} onChange={v => update({ ratings: v }, true)} />
         </section>
 
-        <section className="jcard">
+        <section className="jcard jcard--note">
           <h2 className="tape tape--rose">Gondolataim</h2>
           <textarea className="lined" placeholder="néhány szóban, amit éreztem és gondoltam…"
             value={row.note ?? ''} onChange={e => update({ note: e.target.value })} />
@@ -189,7 +194,7 @@ export default function Review({ userId }: { userId: string }) {
           </div>
         </section>
 
-        <section className="jcard">
+        <section className="jcard jcard--note">
           <h2 className="tape">Röviden</h2>
           <textarea className="lined" placeholder="miről szól, pár mondatban…" value={r.summary ?? ''}
             onChange={e => setReview('summary', e.target.value)} />
@@ -231,7 +236,7 @@ export default function Review({ userId }: { userId: string }) {
         </section>
       </div>
 
-      <p className="journal-foot">köszönöm a történetet · jöhet a következő könyv 📚</p>
+      <p className="journal-foot">köszönöm a történetet · jöhet a következő könyv 📚 <span>#booktok #olvasónapló</span></p>
     </div>
   )
 }

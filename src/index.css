@@ -256,3 +256,42 @@ button.big{padding:10px;font:600 1em var(--serif)}
 /* a polc saját rétegben marad, a felugró ablak mindig felül */
 .bookcase{isolation:isolate}
 .modal{z-index:100}
+
+/* olvasónapló – BookTok scrapbook */
+.journal{position:relative;isolation:isolate;overflow-x:clip;padding:18px 18px 8px;border-radius:18px;
+  background:radial-gradient(circle,#805b5a2e 1px,#0000 1.4px) 0 0/18px 18px,#fbf6f2;
+  box-shadow:0 14px 36px -22px #5e3a3c66,inset 0 0 0 1px #b7898926}
+@media (max-width:560px){.journal{padding:12px 10px 6px;border-radius:12px}}
+.journal-bar a{font:500 1.2em var(--hand);color:var(--acc)}
+.jcard{background:var(--paper);border-radius:6px 14px 10px 12px;box-shadow:0 8px 18px -12px #5e3a3c55,0 1px 0 #fff inset}
+.jcard::after{content:"";position:absolute;right:14px;top:-7px;width:10px;height:20px;border-radius:2px 2px 0 0;background:var(--c,#cfadab);opacity:.85;pointer-events:none;z-index:-1}
+.journal-grid>.jcard:nth-child(3n+2){--c:#b78989} .journal-grid>.jcard:nth-child(3n){--c:#805b5a}
+.jcard--note{background:linear-gradient(#f6e6e3,#f3dfdb);border-radius:3px;box-shadow:0 10px 16px -12px #5e3a3c66}
+.tape{background-image:repeating-linear-gradient(45deg,#ffffff59 0 6px,#0000 6px 12px);box-shadow:0 1px 2px #5e3a3c26;
+  -webkit-mask:linear-gradient(90deg,#0000 0,#000 3px calc(100% - 3px),#0000 100%)}
+.tape--rose{background-image:radial-gradient(circle,#ffffff8c 1.5px,#0000 2px);background-size:9px 9px}
+.tape--sage{background-image:repeating-linear-gradient(90deg,#ffffff4d 0 4px,#0000 4px 9px)}
+.journal-head{padding:24px 20px 20px}
+.polaroid{position:relative;flex:none;margin:0;padding:10px 10px 0;background:#fff;border-radius:3px;transform:rotate(-2.5deg);
+  box-shadow:0 10px 22px -10px #5e3a3c80,0 1px 2px #5e3a3c26}
+.polaroid .journal-cover{transform:none;border-radius:1px;box-shadow:none;display:block}
+.polaroid figcaption{text-align:center;padding:6px 0 10px;font:500 1.3em/1.1 var(--hand);color:var(--acc);max-width:140px}
+.polaroid::before,.polaroid::after{content:"";position:absolute;width:62px;height:20px;top:-9px;background:#e0cdc9d9;pointer-events:none;
+  background-image:repeating-linear-gradient(45deg,#ffffff59 0 5px,#0000 5px 10px);box-shadow:0 1px 2px #5e3a3c1f}
+.polaroid::before{left:-16px;transform:rotate(-32deg)} .polaroid::after{right:-16px;transform:rotate(30deg);background-color:#cfadabd9}
+.stamp{position:absolute;right:-18px;bottom:44px;transform:rotate(-14deg);padding:4px 10px;border:2.5px solid #67232c;border-radius:6px;pointer-events:none;
+  font:700 .8em var(--serif);letter-spacing:.14em;text-transform:uppercase;color:#67232c;background:#fdf9f6cc;opacity:.88}
+.journal-meta h1 mark{background:linear-gradient(transparent 58%,#e0cdc9 58% 92%,transparent 92%);color:inherit;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.stickers{position:absolute;inset:0;pointer-events:none;z-index:2}
+.stickers i{position:absolute;font-style:normal;font-size:28px;filter:drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(1px 3px 3px #5e3a3c40)}
+.stickers i:nth-child(1){right:22px;top:14px;transform:rotate(12deg)}
+.stickers i:nth-child(2){right:70px;top:8px;transform:rotate(-10deg);font-size:24px}
+.stickers i:nth-child(3){right:16px;bottom:12px;transform:rotate(-8deg);font-size:24px}
+.stickers i:nth-child(4){display:none}
+@media (max-width:700px){.stickers i:nth-child(n+2){display:none}.stickers i:nth-child(1){top:8px;right:10px;font-size:22px}}
+@media (max-width:700px){.journal-head{justify-content:center}.polaroid figcaption{max-width:110px}.stamp{right:-10px}}
+.feeling{border-radius:99px 99px 16px 16px;background:#fff;border:1px solid #b7898933;box-shadow:0 2px 0 #b7898926}
+.feeling.on{background:#f3e4e1;border-color:#67232c66;box-shadow:0 2px 0 #67232c33}
+.pill.on{box-shadow:0 2px 0 #3b232633}
+.character{background:#fff;box-shadow:0 6px 12px -8px #5e3a3c55}
+.journal-foot span{display:block;font-size:.8em;color:var(--acc);opacity:.75}
