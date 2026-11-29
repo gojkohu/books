@@ -5,7 +5,7 @@
 
 type Env = {
   ASSETS: { fetch: (req: Request) => Promise<Response> }
-  AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string }> }
+  AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string; response?: string }> }
   SUPABASE_URL: string
   SUPABASE_KEY: string // nyilvános (publishable) kulcs, a token ellenőrzéséhez
 }
@@ -194,7 +194,7 @@ async function translate(req: Request, env: Env): Promise<Response> {
   const from = /[áéíóöőúüű]|\b(és|hogy|nem|egy|volt|ez|az|de|meg|már)\b/i.test(text) ? 'hu' : 'en'
   if (from === to) return json({ text, from, to, same: true })
 
-  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${from}>${to}:${text}`)))]
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`v2:${from}>${to}:${text}`)))]
     .map(b => b.toString(16).padStart(2, '0')).join('')
   const cacheKey = new Request(`https://books-cache.internal/translate/${hash}`)
   const cache = (caches as unknown as { default: Cache }).default
@@ -204,8 +204,23 @@ async function translate(req: Request, env: Env): Promise<Response> {
   const user = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { authorization: auth, apikey: env.SUPABASE_KEY } })
   if (!user.ok) return json({ error: 'login required' }, 401)
 
-  const out = await env.AI.run('@cf/meta/m2m100-1.2b', { text, source_lang: LANG_NAME[from], target_lang: LANG_NAME[to] })
-  const res = json({ text: out.translated_text ?? text, from, to })
+  // nagy nyelvi modell a jobb minőségért (érzelmek, szólások); hiba esetén a kisebb fordítómodell
+  let translated: string | undefined
+  try {
+    const out = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+      messages: [
+        { role: 'system', content: `You are a literary translator. Translate the user's text from ${LANG_NAME[from]} to ${LANG_NAME[to]}. It is a personal note about a book. Keep the meaning, tone, emojis and line breaks. Reply with the translation only, no quotes, no explanations.` },
+        { role: 'user', content: text },
+      ],
+      max_tokens: 1024, temperature: 0.2,
+    })
+    translated = out.response?.trim()
+  } catch { /* tartalék modell */ }
+  if (!translated) {
+    const out = await env.AI.run('@cf/meta/m2m100-1.2b', { text, source_lang: LANG_NAME[from], target_lang: LANG_NAME[to] })
+    translated = out.translated_text
+  }
+  const res = json({ text: translated ?? text, from, to })
   await cache.put(cacheKey, new Response(res.clone().body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=2592000' } }))
   return res
 }
