@@ -5,7 +5,7 @@
 
 type Env = {
   ASSETS: { fetch: (req: Request) => Promise<Response> }
-  AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string; response?: string }> }
+  AI: { run: (model: string, input: Record<string, unknown>) => Promise<{ translated_text?: string; response?: unknown }> }
   SUPABASE_URL: string
   SUPABASE_KEY: string // nyilvános (publishable) kulcs, a token ellenőrzéséhez
 }
@@ -214,7 +214,7 @@ async function translate(req: Request, env: Env): Promise<Response> {
       ],
       max_tokens: 1024, temperature: 0.2,
     })
-    translated = out.response?.trim()
+    translated = asText(out.response).trim() || undefined
   } catch { /* tartalék modell */ }
   if (!translated) {
     const out = await env.AI.run('@cf/meta/m2m100-1.2b', { text, source_lang: LANG_NAME[from], target_lang: LANG_NAME[to] })
@@ -240,6 +240,9 @@ const PAGE_PROMPT = 'This is a photo of a book page (one page or two facing page
   'Answer ONLY with JSON like {"pages":[123,124],"percent":null,"total":null} or {"pages":[120],"percent":45,"total":320}. ' +
   'Use [] and null for anything not visible.'
 
+// a modell néha már feldolgozott JSON-objektumot ad vissza szöveg helyett
+const asText = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : JSON.stringify(v))
+
 type PageInfo = { pages: number[]; percent: number | null; total: number | null }
 function parsePages(txt: string): PageInfo {
   const m = txt.match(/\{[\s\S]*?\}/)
@@ -261,14 +264,14 @@ async function pageNumber(req: Request, env: Env): Promise<Response> {
       messages: [{ role: 'user', content: [{ type: 'text', text: PAGE_PROMPT }, { type: 'image_url', image_url: { url: image } }] }],
       max_tokens: 100, temperature: 0,
     })
-    answer = out.response ?? ''
+    answer = asText(out.response)
   } catch (e) {
     // tartalék: Llama 3.2 Vision (első használatkor a licenc elfogadása kell)
     const bytes = [...Uint8Array.from(atob(image.split(',')[1]), c => c.charCodeAt(0))]
     const run = () => env.AI.run('@cf/meta/llama-3.2-11b-vision-instruct', { prompt: PAGE_PROMPT, image: bytes, max_tokens: 100 })
-    try { answer = (await run()).response ?? '' } catch {
+    try { answer = asText((await run()).response) } catch {
       await env.AI.run('@cf/meta/llama-3.2-11b-vision-instruct', { prompt: 'agree' }).catch(() => null)
-      answer = (await run()).response ?? ''
+      answer = asText((await run()).response)
     }
     if (!answer) throw e
   }
