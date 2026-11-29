@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { supabase, type Status, type UserBook } from '../lib/supabase'
 import Stars from '../components/Stars'
 import ShelfBoard, { SHELVES } from '../components/ShelfBoard'
+import Progress from '../components/Progress'
+import { statusPatch } from '../lib/progress'
 
 export default function Shelf({ userId }: { userId: string }) {
   const [items, setItems] = useState<UserBook[]>([])
@@ -14,7 +16,7 @@ export default function Shelf({ userId }: { userId: string }) {
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('user_books')
-      .select('id,status,rating,ratings,note,book:books(*)')
+      .select('id,status,rating,ratings,note,page_count,current_page,started_at,finished_at,book:books(*)')
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
     setItems((data ?? []) as unknown as UserBook[])
@@ -23,7 +25,7 @@ export default function Shelf({ userId }: { userId: string }) {
 
   function openBook(b: UserBook) { setOpen(b); setInfo(''); setTo(''); setMsg('') }
 
-  async function save(ub: UserBook, patch: Partial<Pick<UserBook, 'rating' | 'ratings' | 'note' | 'status'>>) {
+  async function save(ub: UserBook, patch: Partial<Omit<UserBook, 'id' | 'book'>>) {
     await supabase.from('user_books').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', ub.id)
     setOpen({ ...ub, ...patch })
     load()
@@ -55,9 +57,19 @@ export default function Shelf({ userId }: { userId: string }) {
                 <p>{open.book.authors.join(', ')} {open.book.first_publish_year && `(${open.book.first_publish_year})`}</p>
               </div>
             </div>
-            <select value={open.status} onChange={e => save(open, { status: e.target.value as Status })}>
+            <select value={open.status} onChange={e => save(open, statusPatch(open, e.target.value as Status))}>
               {SHELVES.map(s => <option key={s.status} value={s.status}>{s.title}</option>)}
             </select>
+            {open.status === 'want' && (
+              <button className="primary big" onClick={() => save(open, statusPatch(open, 'reading'))}>📖 Elkezdtem olvasni</button>
+            )}
+            {open.status === 'reading' && (
+              <>
+                <Progress key={open.id} id={open.id} current={open.current_page ?? null} total={open.page_count ?? null}
+                  onSaved={p => { setOpen({ ...open, ...p }); load() }} />
+                <button className="big" onClick={() => save(open, statusPatch(open, 'read'))}>✅ Kiolvastam</button>
+              </>
+            )}
             <div className="overall"><span>Összbenyomás</span>
               <Stars value={open.rating} onChange={n => save(open, { rating: n === open.rating ? null : n })} /></div>
             <Link className="journal-link" to={`/konyv/${open.id}`}>📝 Olvasónapló – részletes értékelés, érzések, idézetek…</Link>

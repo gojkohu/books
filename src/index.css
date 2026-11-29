@@ -147,3 +147,108 @@ textarea.lined.short{min-height:60px}
 .character textarea{min-height:70px;border:0;font-size:.9em}
 .character.add{align-items:center;justify-content:center;min-height:120px;border:2px dashed #b89c7a55;background:none;color:var(--muted);font:500 1.3em var(--hand)}
 .journal-foot{text-align:center;margin:28px 0 10px;font:500 1.3em var(--hand);color:var(--muted)}
+
+/* olvasási haladás */
+.book-progress{position:absolute;left:4px;right:4px;bottom:6px;height:16px;border-radius:99px;background:#fffcf7e6;box-shadow:0 1px 3px #0003;overflow:hidden;pointer-events:none}
+.book-progress i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c98a8f,var(--acc));border-radius:99px}
+.book-progress b{position:relative;display:block;text-align:center;font:600 10px/16px var(--serif);color:var(--ink);mix-blend-mode:multiply}
+button.big{padding:10px;font:600 1em var(--serif)}
+.progress-box{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--soft);border:1px dashed #b89c7a66}
+.progress-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 .95em var(--serif)}
+.progress-row input{width:72px;text-align:center}
+.progress-row.small{font:500 .85em var(--serif);color:var(--muted);justify-content:space-between}
+.progress-row .quick{display:flex;gap:6px}
+.progress-row .quick button{padding:2px 10px;border-radius:99px;font-size:.9em}
+.progress-row em{color:var(--acc);font-style:normal}
+.progress-bar{height:10px;border-radius:99px;background:#e7d9c6;overflow:hidden}
+.progress-bar i{display:block;height:100%;background:linear-gradient(90deg,#c98a8f,var(--acc));border-radius:99px;transition:width .3s}
+
+/* statisztika */
+.stats{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
+.stats-title{font:600 1.8em var(--serif);color:var(--acc);margin:8px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--paper);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px #7a5a401a;border-top:3px solid var(--acc-soft);display:flex;flex-direction:column;gap:2px}
+.tile b{font:600 2em/1.1 var(--serif);color:var(--acc)}
+.tile span{font-size:.85em;color:var(--muted)}
+.muted{color:var(--muted);font-size:.92em}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:18px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;min-width:0}
+.bar i{display:block;width:100%;min-height:2px;border-radius:4px 4px 1px 1px;background:linear-gradient(#c98a8f,var(--acc))}
+.bar-val{font:600 10px var(--serif);color:var(--muted);height:14px}
+.bar-label{font-size:10px;color:var(--muted);height:14px;white-space:nowrap}
+.ranked{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ranked li{display:grid;grid-template-columns:minmax(90px,40%) 1fr auto;align-items:center;gap:10px;font-size:.92em}
+.ranked li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranked li i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,#e2b9bc,var(--acc))}
+.ranked li b{font:600 .95em var(--serif);color:var(--acc)}
+.now-reading{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.now-reading li{display:flex;gap:14px;align-items:center}
+.now-reading img,.now-reading .noimg{width:52px;height:76px;object-fit:cover;border-radius:3px;box-shadow:2px 3px 8px #0002;flex:none}
+.now-reading .noimg{display:flex;align-items:center;justify-content:center;background:var(--soft);font-size:24px}
+.now-reading li>div{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.now-reading a{color:var(--ink);text-decoration:none}
+.now-reading small{color:var(--muted)}
+.journal-progress{margin-bottom:18px}
+
+/* polc v3 – mézszínű fa, tapétás hátfal, fényfüzér */
+:root{--case:#c9a37b;--case-l:#ddbf98;--case-d:#a98259;--board-t:#e2c39c;--board:#cba57a;--board-b:#a9835b;--wallp:#8e2f3c12}
+.bookcase{margin:26px 4px 40px;padding:18px 18px 16px;border-radius:12px 12px 4px 4px;
+  background:
+    repeating-linear-gradient(90deg,#0000 0 7px,#7a5a400d 7px 8px,#0000 8px 19px,#ffffff12 19px 20px,#0000 20px 33px),
+    linear-gradient(90deg,var(--case-d) 0,var(--case-l) 3%,var(--case) 9%,var(--case) 91%,var(--case-l) 97%,var(--case-d) 100%);
+  box-shadow:0 30px 50px -26px #5a3a2066,inset 0 1px 0 #ffffff4d,inset 0 0 0 1px #5a3a2026}
+.bookcase::before{left:-12px;right:-12px;top:-16px;height:20px;border-radius:8px 8px 3px 3px;
+  background:linear-gradient(var(--case-l),var(--case) 60%,var(--case-d));box-shadow:0 4px 8px #5a3a2040,inset 0 1px 0 #ffffff59}
+.lights{position:absolute;left:4%;right:4%;top:2px;height:26px;display:flex;justify-content:space-between;z-index:3;pointer-events:none;
+  background:radial-gradient(120% 60px at 50% -36px,#0000 calc(100% - 2px),#6b4a30aa calc(100% - 1px),#0000 100%) 0 0/calc(100%/7) 100% repeat-x}
+.lights i{width:7px;height:9px;border-radius:50% 50% 45% 45%;margin-top:calc(8px + 9px*var(--d,0));background:#ffe2a3;
+  box-shadow:0 0 6px 2px #ffd58acc,0 0 18px 6px #ffcf7a55;animation:twinkle 3.2s ease-in-out infinite}
+.lights i:nth-child(odd){--d:.9;animation-delay:-1.1s} .lights i:nth-child(3n){animation-delay:-2s;background:#ffd0c4;box-shadow:0 0 6px 2px #ffb9a8cc,0 0 18px 6px #ffb3a055}
+@keyframes twinkle{50%{opacity:.55;transform:scale(.88)}}
+@media (prefers-reduced-motion:reduce){.lights i{animation:none}}
+.compartment{border-radius:4px 4px 0 0;
+  background:
+    radial-gradient(ellipse 60% 120% at 50% -25%,#fff3d8e6,#0000 70%),
+    radial-gradient(circle at 12px 12px,var(--wallp) 2px,#0000 2.5px) 0 0/24px 24px,
+    radial-gradient(circle at 0 0,var(--wallp) 1.5px,#0000 2px) 0 0/24px 24px,
+    linear-gradient(#f8eee1,#efe1cd);
+  box-shadow:inset 0 18px 22px -14px #5a3a2059,inset 14px 0 16px -12px #5a3a2040,inset -14px 0 16px -12px #5a3a2040}
+.compartment+.compartment{margin-top:16px}
+.shelf{position:relative;z-index:1;gap:4px;min-height:190px;padding:34px 22px 0}
+.shelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;z-index:-1;pointer-events:none;
+  background:linear-gradient(#0000,#5a3a201f)}
+.board{height:24px;margin:0 -8px;border-radius:2px 2px 4px 4px;
+  background:repeating-linear-gradient(90deg,#ffffff10 0 2px,#0000 2px 17px,#5a3a2012 17px 18px,#0000 18px 41px),
+    linear-gradient(var(--board-t),var(--board) 40%,var(--board-b));
+  box-shadow:0 12px 14px -8px #5a3a2059,inset 0 1px 0 #ffffff66,inset 0 -2px 0 #5a3a2026}
+.plaque{display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:3px;font:600 11.5px/18px var(--serif);letter-spacing:.06em;text-transform:uppercase;color:#5c3b1c;
+  background:radial-gradient(circle at 6px 50%,#8a6a3a 1.4px,#0000 2px),radial-gradient(circle at calc(100% - 6px) 50%,#8a6a3a 1.4px,#0000 2px),linear-gradient(#f1dcab,#d4b276 55%,#c39f62);
+  box-shadow:0 1px 2px #5a3a2066,inset 0 1px 0 #fff6,inset 0 -1px 0 #7a5a3040}
+.plaque small{font:600 10px/14px var(--serif);padding:0 6px;border-radius:99px;background:#8e2f3c;color:#fff7ef;letter-spacing:0}
+.plinth{height:18px;margin:14px -12px -16px;border-radius:2px 2px 8px 8px;background:linear-gradient(var(--case),var(--case-d));box-shadow:inset 0 2px 0 #ffffff33}
+.book img{height:160px;box-shadow:1px 0 0 #ffffff40 inset,3px 5px 10px #5a3a2059}
+.decor{font-size:32px;filter:drop-shadow(2px 4px 3px #5a3a2040)}
+.empty{display:flex;align-items:flex-end;gap:5px;margin:0 auto 0 0;padding:0;position:relative}
+.empty em{align-self:center;margin-left:14px;padding-bottom:30px;font:22px var(--hand);color:var(--muted);font-style:normal}
+.ghost{display:block;width:34px;height:140px;border:2px dashed #b89c7a66;border-bottom:0;border-radius:4px 4px 0 0;background:#fffaf233}
+.ghost:nth-child(2){height:122px;width:30px}
+.ghost--lean{transform:rotate(-7deg);transform-origin:bottom left;margin-left:6px;height:130px}
+@media (max-width:560px){.bookcase{margin:22px 0 30px;padding:16px 10px 14px}.shelf{padding:30px 12px 0;min-height:178px}.book img{height:140px}}
+
+/* BookTok-hangulat: LED-csík a polcok alatt, jelölőfülek, matrica, hashtag */
+.board{z-index:2}
+.board::after{content:"";position:absolute;left:4%;right:4%;top:100%;height:46px;pointer-events:none;
+  background:radial-gradient(ellipse 60% 100% at 50% 0,#ffd9a07a,#ffc98a26 55%,#0000 75%)}
+.compartment:last-of-type .board::after{display:none}
+.hashtag{position:absolute;right:12px;top:50%;transform:translateY(-50%) rotate(-2deg);font:15px/1 var(--hand);color:#8e2f3c;opacity:.85}
+@media (max-width:560px){.hashtag{display:none}}
+.tabs{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:-1}
+.tabs i{position:absolute;bottom:-2px;width:9px;border-radius:2px 2px 0 0;box-shadow:0 -1px 2px #0000001a;opacity:.95}
+.sticker{position:absolute;right:-8px;top:10px;transform:rotate(8deg);padding:2px 7px;border-radius:99px;pointer-events:none;
+  font:600 10px/1.4 var(--serif);color:#8e2f3c;background:#ffe3ea;box-shadow:0 1px 3px #5a3a2040;white-space:nowrap}
+.book{isolation:isolate}
+.book-progress i{background:linear-gradient(90deg,#f2c9cf,#e3a3ad)}
+.book-progress b{mix-blend-mode:normal;color:#6b2430}
+.shelf{scrollbar-color:#0000 #0000} .shelf:hover{scrollbar-color:#7a5a4040 #0000}
+.book img{max-width:118px}
+.tabs i{width:8px;opacity:.9}

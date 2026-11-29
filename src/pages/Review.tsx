@@ -4,6 +4,8 @@ import { supabase, type Book, type Status } from '../lib/supabase'
 import Stars from '../components/Stars'
 import RatingDetails from '../components/RatingDetails'
 import { SHELVES } from '../components/ShelfBoard'
+import Progress from '../components/Progress'
+import { statusPatch } from '../lib/progress'
 import { ANSWERS, ARC, FEELINGS, type Character, type Review as ReviewData } from '../lib/review'
 
 type Row = {
@@ -15,6 +17,8 @@ type Row = {
   note: string | null
   started_at: string | null
   finished_at: string | null
+  page_count: number | null
+  current_page: number | null
   book: Book
 }
 type Patch = Partial<Omit<Row, 'id' | 'book'>>
@@ -30,7 +34,7 @@ export default function Review({ userId }: { userId: string }) {
 
   useEffect(() => {
     supabase.from('user_books')
-      .select('id,status,rating,ratings,review,note,started_at,finished_at,book:books(*)')
+      .select('id,status,rating,ratings,review,note,started_at,finished_at,page_count,current_page,book:books(*)')
       .eq('id', id ?? '').eq('user_id', userId).maybeSingle()
       .then(({ data }) => {
         if (!data) return setState('missing')
@@ -92,10 +96,10 @@ export default function Review({ userId }: { userId: string }) {
           <p className="journal-author">{row.book.authors.join(', ')}</p>
           <div className="meta-grid">
             <label>Műfaj<input value={r.genre ?? ''} onChange={e => setReview('genre', e.target.value)} placeholder="pl. krimi, fantasy" /></label>
-            <label>Oldalszám<input inputMode="numeric" value={r.pages ?? ''} placeholder="—"
-              onChange={e => setReview('pages', parseInt(e.target.value, 10) || null)} /></label>
+            <label>Oldalszám<input inputMode="numeric" value={row.page_count ?? ''} placeholder="—"
+              onChange={e => update({ page_count: Math.min(20000, parseInt(e.target.value, 10) || 0) || null })} /></label>
             <label>Megjelenés<input value={row.book.first_publish_year ?? ''} disabled placeholder="—" /></label>
-            <label>Polc<select value={row.status} onChange={e => update({ status: e.target.value as Status }, true)}>
+            <label>Polc<select value={row.status} onChange={e => update(statusPatch(row, e.target.value as Status), true)}>
               {SHELVES.map(s => <option key={s.status} value={s.status}>{s.title}</option>)}
             </select></label>
             <label>Elkezdtem<input type="date" value={row.started_at ?? ''} onChange={e => update({ started_at: e.target.value || null }, true)} /></label>
@@ -103,6 +107,14 @@ export default function Review({ userId }: { userId: string }) {
           </div>
         </div>
       </header>
+
+      {row.status === 'reading' && (
+        <section className="jcard journal-progress">
+          <h2 className="tape tape--rose">Haladás</h2>
+          <Progress key={row.page_count ?? 0} id={row.id} current={row.current_page} total={row.page_count}
+            onSaved={p => setRow(x => (x ? { ...x, ...p } : x))} />
+        </section>
+      )}
 
       <div className="journal-grid">
         <section className="jcard">

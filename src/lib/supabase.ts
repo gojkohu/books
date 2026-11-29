@@ -22,6 +22,10 @@ export type UserBook = {
   rating: number | null
   ratings: Record<string, number> // szempontonként 1–5, lásd lib/ratings.ts
   note: string | null
+  page_count?: number | null
+  current_page?: number | null
+  started_at?: string | null
+  finished_at?: string | null
   book: Book
 }
 export const LANGS: Record<string, string> = {
