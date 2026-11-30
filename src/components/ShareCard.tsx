@@ -84,7 +84,7 @@ export default function ShareCard({ book, onClose }: { book: CardBook; onClose: 
   return (
     <div className="modal" onClick={onClose}>
       <div className="card share-card" onClick={e => e.stopPropagation()}>
-        <h3>📸 Megosztható kártya</h3>
+        <h3>📣 Megosztható kártya</h3>
         <div className="share-preview" style={{ aspectRatio: `${W} / ${H}` }}>
           {url ? <img src={url} alt={`Megosztható kártya: ${book.title}`} /> : <span>{msg || 'Kártya készül…'}</span>}
         </div>

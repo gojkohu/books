@@ -147,7 +147,7 @@ export default function Shelf({ userId }: { userId: string }) {
             <textarea placeholder="Saját rövid leírás, gondolatok…" defaultValue={open.note ?? ''}
               onBlur={e => e.target.value !== (open.note ?? '') && save(open, { note: e.target.value })} />
 
-            <button onClick={() => shareBook(open)}>📸 Megosztható kártya (Instagram, TikTok)</button>
+            <button onClick={() => shareBook(open)}>📣 Megosztható kártya (Instagram, TikTok)</button>
             <label className="check">
               <input type="checkbox" checked={!!open.hidden} onChange={e => save(open, { hidden: e.target.checked })} />
               🔒 Csak én látom (a barátaim és a nyilvános polcom elől is rejtve)

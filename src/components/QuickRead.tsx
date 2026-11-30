@@ -76,7 +76,7 @@ export default function QuickRead({ items, userId, onChanged, onShare }: {
                     ))}
                     <button type="button" title="Oldalszám fotóról" aria-label="Oldalszám fotóról" aria-expanded={photo === b.id}
                       className={photo === b.id ? 'on' : ''} onClick={() => setPhoto(photo === b.id ? null : b.id)}>📷</button>
-                    <button type="button" title="Megosztható kártya" aria-label="Megosztható kártya" onClick={() => onShare(b)}>📸</button>
+                    <button type="button" title="Megosztás a közösséggel (Instagram, TikTok)" aria-label="Megosztás a közösséggel" onClick={() => onShare(b)}>📣</button>
                   </span>
                 </div>
                 {photo === b.id && (

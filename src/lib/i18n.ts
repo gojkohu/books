@@ -52,7 +52,7 @@ const EN: Record<string, string> = {
   'Nincs ilyen könyv a polcodon.': "There's no such book on your shelf.", 'Keresd meg és vedd fel →': 'Find it and add it →',
   '📖 Elkezdtem olvasni': '📖 I started reading', '✅ Kiolvastam': '✅ I finished it', 'Összbenyomás': 'Overall',
   '📝 Olvasónapló – részletes értékelés, érzések, idézetek…': '📝 Reading journal – detailed rating, feelings, quotes…',
-  'Saját rövid leírás, gondolatok…': 'Your short notes and thoughts…', '📸 Megosztható kártya (Instagram, TikTok)': '📸 Shareable card (Instagram, TikTok)',
+  'Saját rövid leírás, gondolatok…': 'Your short notes and thoughts…', '📣 Megosztható kártya (Instagram, TikTok)': '📣 Shareable card (Instagram, TikTok)',
   '🔒 Csak én látom (a barátaim és a nyilvános polcom elől is rejtve)': '🔒 Only me (hidden from friends and my public shelf)',
   '👯 Közös olvasás egy barátommal': '👯 Buddy read with a friend',
   'Mindketten látjátok egymás haladását, a jegyzetek pedig spoilermentesek: csak akkor látszanak, ha már ott tartasz.': 'You both see each other’s progress, and notes are spoiler-free: they only show once you reach that page.',
@@ -121,9 +121,9 @@ const EN: Record<string, string> = {
   '📅 a legolvasósabb hónapod': '📅 your biggest reading month', '💭 amit a legtöbbször éreztél': '💭 what you felt most', '🏷️ az éved hangulata': '🏷️ the mood of your year',
   '📚 kedvenc műfajod': '📚 your favourite genre', '🧱 a leghosszabb': '🧱 the longest', '⚡ egy szuszra': '⚡ in one sitting',
   '⭐ átlagos értékelésed': '⭐ your average rating', '🔥 olvasós napok': '🔥 reading days', 'Az évem könyvei': 'My books of the year',
-  'Oszd meg!': 'Share it!', '📸 Összegző kép készítése': '📸 Create summary image', 'Év': 'Year', 'Kép készül…': 'Creating image…',
+  'Oszd meg!': 'Share it!', '📣 Összegző kép készítése': '📣 Create summary image', 'Év': 'Year', 'Kép készül…': 'Creating image…',
   // megosztás
-  '📸 Megosztható kártya': '📸 Shareable card', 'Kártya készül…': 'Creating card…', 'Megosztás / letöltés': 'Share / download',
+  '📣 Megosztható kártya': '📣 Shareable card', 'Kártya készül…': 'Creating card…', 'Megosztás / letöltés': 'Share / download',
   '✔ Letöltve – feltöltheted Instagramra vagy TikTokra': '✔ Downloaded – post it on Instagram or TikTok', '✔ Megosztva': '✔ Shared', '✔ Letöltve': '✔ Downloaded',
   'A kép nem készült el (a borító nem tölthető be).': "Couldn't create the image (the cover didn't load).", 'A kép nem készült el.': "Couldn't create the image.",
   // közös olvasás
@@ -191,6 +191,7 @@ const EN: Record<string, string> = {
   'Fotózd le a lap sarkát az oldalszámmal – e-bookon a képernyőt a százalékkal.': 'Photograph the corner of the page with the page number – on an e-reader, the screen with the percentage.',
   'Nem találtam oldalszámot vagy százalékot a képen – írd be kézzel, vagy fotózd közelebbről.': "I couldn't find a page number or percentage – type it in, or take a closer photo.",
   'Nem sikerült felismerni': "Couldn't recognise it",
+  'Megosztás a közösséggel (Instagram, TikTok)': 'Share with the community (Instagram, TikTok)', 'Megosztás a közösséggel': 'Share with the community',
   'eredeti': 'original', 'fordítás': 'translation', 'gépi fordítás': 'machine translation',
 }
 

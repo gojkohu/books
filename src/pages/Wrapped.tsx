@@ -185,7 +185,7 @@ export default function Wrapped({ userId }: { userId: string }) {
 
           <section className="jcard share-wrapped">
             <h2 className="tape tape--rose">Oszd meg!</h2>
-            {!img ? <button className="primary big" onClick={make}>📸 Összegző kép készítése</button> : (
+            {!img ? <button className="primary big" onClick={make}>📣 Összegző kép készítése</button> : (
               <>
                 <div className="share-preview" style={{ aspectRatio: `${W} / ${H}` }}><img src={img.url} alt={`${year} olvasós összegzés`} /></div>
                 <button className="primary big" onClick={share}>Megosztás / letöltés</button>
