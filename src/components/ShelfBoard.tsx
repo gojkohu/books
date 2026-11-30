@@ -29,8 +29,8 @@ function spineStyle(title: string): CSSProperties {
   const h = hash(title)
   return {
     backgroundColor: SPINES[h % SPINES.length],
-    width: 28 + (h % 10),
-    height: 104 + (h % 20),
+    width: 30 + (h % 10),
+    height: 114 + (h % 18),
   }
 }
 
@@ -75,7 +75,10 @@ export default function ShelfBoard({ items, onOpen, view = 'auto' }: { items: Us
         {cover
           ? <img src={i.book.cover_url!} alt={i.book.title} loading="lazy"
               onError={() => setBroken(b => ({ ...b, [i.book.id]: true }))} />
-          : <span className="spine" style={spineStyle(i.book.title)}>{i.book.title}</span>}
+          : <span className="spine" style={spineStyle(i.book.title)}>
+              <b className="spine-title">{i.book.title}</b>
+              {i.book.authors[0] && <small className="spine-author">{i.book.authors[0]}</small>}
+            </span>}
         {tabs > 0 && (
           <span className="tabs" aria-hidden="true">
             {Array.from({ length: tabs }, (_, k) => (

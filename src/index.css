@@ -511,3 +511,13 @@ a.pill{text-decoration:none;color:var(--ink);padding:5px 12px;border-radius:99px
 .pp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pp-result{font:600 1.05em var(--serif);color:var(--acc)}
 .qr-row .quick button.on{background:var(--acc);color:#fff}
+/* gerinc: fent a cím, lent (elválasztó csík után) a szerző */
+.spine{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;padding:10px 0 8px;text-overflow:clip}
+.spine-title{flex:1 1 auto;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/1 var(--serif)}
+.spine-author{flex:0 1 auto;max-height:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 8.5px/1 var(--serif);letter-spacing:.04em;text-transform:uppercase;opacity:.85;
+  padding-top:6px;border-top:1px solid #fff5e080}
+.book:not(.book--cover) .book-progress~*{display:none}
+/* gerinc két sorban: a cím és mellette kisebb betűvel a szerző, mindkettő a gerinc teljes hosszában */
+.spine{flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:10px 0}
+.spine-title{flex:none;max-height:100%;width:auto}
+.spine-author{flex:none;max-height:100%;padding:0;border:0;font-size:8px;letter-spacing:.03em;opacity:.8}
